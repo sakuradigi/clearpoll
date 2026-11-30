@@ -1,0 +1,433 @@
+{
+  "electionTitle": "2026年（民國115年）直轄市長及縣市長選舉開票結果",
+  "electionDate": "2026-11-28",
+  "dataAsOf": "2026-11-30",
+  "source": "中央選舉委員會計票資訊查詢網站 (https://vote.cec.gov.tw/)",
+  "announcementNote": "依中選會公告時程，正式當選人名單預定於 2026 年 12 月 4 日審定公告；雲林縣（差 173 票）及花蓮縣（差 357 票）因差距在千分之三以內，已依法聲請重新計票。",
+  "summary": {
+    "totalRaces": 22,
+    "metroTurnout": 65.04,
+    "countyTurnout": 64.99,
+    "seats": {
+      "KMT": 11,
+      "DPP": 10,
+      "IND": 1,
+      "TPP": 0
+    }
+  },
+  "races": [
+    {
+      "city": "taipei",
+      "cityName": "臺北市",
+      "electionId": "2026-taipei-mayor",
+      "metro": true,
+      "region": "north",
+      "eligibleVoters": 2031431,
+      "totalVotes": 1465498,
+      "validVotes": 1454408,
+      "invalidVotes": 11090,
+      "turnout": 72.14,
+      "note": "蔣萬安連任成功，六都投票率最高（72.14%）",
+      "candidates": [
+        { "ballotNo": 1, "name": "郭璽", "party": "台灣麻將最大黨", "partyCode": "OTHER", "votes": 2547, "voteShare": 0.18, "elected": false },
+        { "ballotNo": 2, "name": "林志成", "party": "無黨籍", "partyCode": "IND", "votes": 1035, "voteShare": 0.07, "elected": false },
+        { "ballotNo": 3, "id": "shen", "name": "沈伯洋", "party": "民主進步黨", "partyCode": "DPP", "votes": 664586, "voteShare": 45.69, "elected": false },
+        { "ballotNo": 4, "name": "蕭文乾", "party": "臺灣SoR無法黨", "partyCode": "OTHER", "votes": 2017, "voteShare": 0.14, "elected": false },
+        { "ballotNo": 5, "id": "chiang", "name": "蔣萬安", "party": "中國國民黨", "partyCode": "KMT", "votes": 781312, "voteShare": 53.72, "elected": true },
+        { "ballotNo": 6, "name": "唐新民", "party": "三勢團結促進聯盟", "partyCode": "OTHER", "votes": 2911, "voteShare": 0.20, "elected": false }
+      ]
+    },
+    {
+      "city": "newtaipei",
+      "cityName": "新北市",
+      "electionId": "2026-newtaipei-mayor",
+      "metro": true,
+      "region": "north",
+      "eligibleVoters": 3434625,
+      "totalVotes": 2208656,
+      "validVotes": 2188018,
+      "invalidVotes": 20638,
+      "turnout": 64.31,
+      "note": "李四川順利接棒侯友宜，為國民黨守住全台最大票倉",
+      "candidates": [
+        { "ballotNo": 1, "id": "su", "name": "蘇巧慧", "party": "民主進步黨", "partyCode": "DPP", "votes": 1055630, "voteShare": 48.25, "elected": false },
+        { "ballotNo": 2, "name": "蘇輝湟", "party": "無黨籍", "partyCode": "IND", "votes": 11833, "voteShare": 0.54, "elected": false },
+        { "ballotNo": 3, "id": "li", "name": "李四川", "party": "中國國民黨", "partyCode": "KMT", "votes": 1120555, "voteShare": 51.21, "elected": true }
+      ]
+    },
+    {
+      "city": "taoyuan",
+      "cityName": "桃園市",
+      "electionId": "2026-taoyuan-mayor",
+      "metro": true,
+      "region": "north",
+      "eligibleVoters": 1943537,
+      "totalVotes": 1174528,
+      "validVotes": 1162951,
+      "invalidVotes": 11577,
+      "turnout": 60.43,
+      "note": "張善政穩健連任，六都唯二一對一對決且投票率最低（60.43%）",
+      "candidates": [
+        { "ballotNo": 1, "id": "huang", "name": "黃世杰", "party": "民主進步黨", "partyCode": "DPP", "votes": 515453, "voteShare": 44.32, "elected": false },
+        { "ballotNo": 2, "id": "chang", "name": "張善政", "party": "中國國民黨", "partyCode": "KMT", "votes": 647498, "voteShare": 55.68, "elected": true }
+      ]
+    },
+    {
+      "city": "taichung",
+      "cityName": "臺中市",
+      "electionId": "2026-taichung-mayor",
+      "metro": true,
+      "region": "central",
+      "eligibleVoters": 2376502,
+      "totalVotes": 1545945,
+      "validVotes": 1531654,
+      "invalidVotes": 14291,
+      "turnout": 65.05,
+      "note": "六都唯一政黨輪替，民進黨何欣純以 35,079 票差距擊敗江啟臣翻盤",
+      "candidates": [
+        { "ballotNo": 1, "id": "ho", "name": "何欣純", "party": "民主進步黨", "partyCode": "DPP", "votes": 776310, "voteShare": 50.68, "elected": true },
+        { "ballotNo": 2, "name": "洪麗華", "party": "司法正義黨", "partyCode": "OTHER", "votes": 14113, "voteShare": 0.92, "elected": false },
+        { "ballotNo": 3, "id": "chiang_k", "name": "江啟臣", "party": "中國國民黨", "partyCode": "KMT", "votes": 741231, "voteShare": 48.39, "elected": false }
+      ]
+    },
+    {
+      "city": "tainan",
+      "cityName": "臺南市",
+      "electionId": "2026-tainan-mayor",
+      "metro": true,
+      "region": "south",
+      "eligibleVoters": 1568248,
+      "totalVotes": 1006880,
+      "validVotes": 993441,
+      "invalidVotes": 13439,
+      "turnout": 64.20,
+      "note": "陳亭妃當選臺南市首位女性市長，謝龍介得票率 44.70% 較 2022 續創藍營近年高點",
+      "candidates": [
+        { "ballotNo": 1, "name": "蕭燐洪", "party": "臺灣SoR無法黨", "partyCode": "OTHER", "votes": 5260, "voteShare": 0.53, "elected": false },
+        { "ballotNo": 2, "id": "hsie", "name": "謝龍介", "party": "中國國民黨", "partyCode": "KMT", "votes": 444098, "voteShare": 44.70, "elected": false },
+        { "ballotNo": 3, "id": "chen_t", "name": "陳亭妃", "party": "民主進步黨", "partyCode": "DPP", "votes": 521419, "voteShare": 52.49, "elected": true },
+        { "ballotNo": 4, "name": "葉人文", "party": "無黨籍", "partyCode": "IND", "votes": 22664, "voteShare": 2.28, "elected": false }
+      ]
+    },
+    {
+      "city": "kaohsiung",
+      "cityName": "高雄市",
+      "electionId": "2026-kaohsiung-mayor",
+      "metro": true,
+      "region": "south",
+      "eligibleVoters": 2307917,
+      "totalVotes": 1484602,
+      "validVotes": 1464871,
+      "invalidVotes": 19731,
+      "turnout": 64.33,
+      "note": "賴瑞隆順利接棒陳其邁，柯志恩得票率 45.79% 較 2022 提升 5.65 個百分點",
+      "candidates": [
+        { "ballotNo": 1, "name": "張靜", "party": "司法改革黨", "partyCode": "OTHER", "votes": 7245, "voteShare": 0.49, "elected": false },
+        { "ballotNo": 2, "name": "王肇民", "party": "無黨籍", "partyCode": "IND", "votes": 5564, "voteShare": 0.38, "elected": false },
+        { "ballotNo": 3, "id": "ke", "name": "柯志恩", "party": "中國國民黨", "partyCode": "KMT", "votes": 670728, "voteShare": 45.79, "elected": false },
+        { "ballotNo": 4, "name": "洪方隆", "party": "無黨籍", "partyCode": "IND", "votes": 6452, "voteShare": 0.44, "elected": false },
+        { "ballotNo": 5, "id": "lai", "name": "賴瑞隆", "party": "民主進步黨", "partyCode": "DPP", "votes": 774882, "voteShare": 52.90, "elected": true }
+      ]
+    },
+    {
+      "city": "keelung",
+      "cityName": "基隆市",
+      "electionId": "2026-keelung-mayor",
+      "metro": false,
+      "region": "north",
+      "eligibleVoters": 310951,
+      "totalVotes": 197069,
+      "validVotes": 194905,
+      "invalidVotes": 2164,
+      "turnout": 63.38,
+      "note": "謝國樑過半連任（51.26%），領先童子瑋 3.65 個百分點",
+      "candidates": [
+        { "ballotNo": 1, "id": "tung", "name": "童子瑋", "party": "民主進步黨", "partyCode": "DPP", "votes": 92790, "voteShare": 47.61, "elected": false },
+        { "ballotNo": 2, "name": "魏造文", "party": "無黨籍", "partyCode": "IND", "votes": 2200, "voteShare": 1.13, "elected": false },
+        { "ballotNo": 3, "id": "hsieh", "name": "謝國樑", "party": "中國國民黨", "partyCode": "KMT", "votes": 99915, "voteShare": 51.26, "elected": true }
+      ]
+    },
+    {
+      "city": "hsinchucity",
+      "cityName": "新竹市",
+      "electionId": "2026-hsinchucity-mayor",
+      "metro": false,
+      "region": "north",
+      "eligibleVoters": 363638,
+      "totalVotes": 227292,
+      "validVotes": 224842,
+      "invalidVotes": 2450,
+      "turnout": 62.51,
+      "note": "高虹安以無黨籍大勝連任（57.44%），非綠棄保效應顯著（何志勇僅 2.86%）",
+      "candidates": [
+        { "ballotNo": 1, "id": "kao", "name": "高虹安", "party": "無黨籍", "partyCode": "IND", "votes": 129159, "voteShare": 57.44, "elected": true },
+        { "ballotNo": 2, "id": "ho_c_y", "name": "何志勇", "party": "無黨籍", "partyCode": "IND", "votes": 6422, "voteShare": 2.86, "elected": false },
+        { "ballotNo": 3, "id": "chuang_c_c", "name": "莊競程", "party": "民主進步黨", "partyCode": "DPP", "votes": 89261, "voteShare": 39.70, "elected": false }
+      ]
+    },
+    {
+      "city": "hsinchucounty",
+      "cityName": "新竹縣",
+      "electionId": "2026-hsinchucounty-mayor",
+      "metro": false,
+      "region": "north",
+      "eligibleVoters": 479908,
+      "totalVotes": 310435,
+      "validVotes": 304057,
+      "invalidVotes": 6378,
+      "turnout": 64.69,
+      "note": "政黨輪替！鄭朝方以 57.35% 大幅領先徐欣瑩翻轉傳統深藍客家大縣",
+      "candidates": [
+        { "ballotNo": 1, "id": "cheng_c_f", "name": "鄭朝方", "party": "民主進步黨", "partyCode": "DPP", "votes": 174384, "voteShare": 57.35, "elected": true },
+        { "ballotNo": 2, "id": "hsu", "name": "徐欣瑩", "party": "中國國民黨", "partyCode": "KMT", "votes": 122785, "voteShare": 40.38, "elected": false },
+        { "ballotNo": 3, "name": "朱定瑀", "party": "無黨籍", "partyCode": "IND", "votes": 6888, "voteShare": 2.27, "elected": false }
+      ]
+    },
+    {
+      "city": "miaoli",
+      "cityName": "苗栗縣",
+      "electionId": "2026-miaoli-mayor",
+      "metro": false,
+      "region": "central",
+      "eligibleVoters": 446401,
+      "totalVotes": 290239,
+      "validVotes": 284378,
+      "invalidVotes": 5861,
+      "turnout": 65.02,
+      "note": "鍾東錦代表國民黨以 62.21% 穩健連任",
+      "candidates": [
+        { "ballotNo": 1, "id": "chen_p_a", "name": "陳品安", "party": "民主進步黨", "partyCode": "DPP", "votes": 107461, "voteShare": 37.79, "elected": false },
+        { "ballotNo": 2, "id": "chung", "name": "鍾東錦", "party": "中國國民黨", "partyCode": "KMT", "votes": 176917, "voteShare": 62.21, "elected": true }
+      ]
+    },
+    {
+      "city": "changhua",
+      "cityName": "彰化縣",
+      "electionId": "2026-changhua-mayor",
+      "metro": false,
+      "region": "central",
+      "eligibleVoters": 1013875,
+      "totalVotes": 668039,
+      "validVotes": 650833,
+      "invalidVotes": 17206,
+      "turnout": 65.89,
+      "note": "政黨輪替！陳素月（46.24%）在泛綠邱建富分票 11.62% 下仍擊敗魏平政（40.79%）",
+      "candidates": [
+        { "ballotNo": 1, "id": "chen_s_y", "name": "陳素月", "party": "民主進步黨", "partyCode": "DPP", "votes": 300929, "voteShare": 46.24, "elected": true },
+        { "ballotNo": 2, "id": "wei_p_c", "name": "魏平政", "party": "中國國民黨", "partyCode": "KMT", "votes": 265486, "voteShare": 40.79, "elected": false },
+        { "ballotNo": 3, "id": "chiu_c_f", "name": "邱建富", "party": "無黨籍", "partyCode": "IND", "votes": 75633, "voteShare": 11.62, "elected": false },
+        { "ballotNo": 4, "name": "陳重嘉", "party": "無黨籍", "partyCode": "IND", "votes": 8785, "voteShare": 1.35, "elected": false }
+      ]
+    },
+    {
+      "city": "nantou",
+      "cityName": "南投縣",
+      "electionId": "2026-nantou-mayor",
+      "metro": false,
+      "region": "central",
+      "eligibleVoters": 400204,
+      "totalVotes": 276683,
+      "validVotes": 271863,
+      "invalidVotes": 4820,
+      "turnout": 69.14,
+      "note": "許淑華以 62.50% 高票連任，全臺非直轄市最高投票率（69.14%）",
+      "candidates": [
+        { "ballotNo": 1, "id": "hsu_s_h", "name": "許淑華", "party": "中國國民黨", "partyCode": "KMT", "votes": 169905, "voteShare": 62.50, "elected": true },
+        { "ballotNo": 2, "id": "wen_s_c", "name": "温世政", "party": "民主進步黨", "partyCode": "DPP", "votes": 101958, "voteShare": 37.50, "elected": false }
+      ]
+    },
+    {
+      "city": "yunlin",
+      "cityName": "雲林縣",
+      "electionId": "2026-yunlin-mayor",
+      "metro": false,
+      "region": "central",
+      "eligibleVoters": 551747,
+      "totalVotes": 371358,
+      "validVotes": 362473,
+      "invalidVotes": 8885,
+      "turnout": 67.31,
+      "recount": true,
+      "note": "全臺最激烈戰區！劉建國僅領先張嘉郡 173 票（0.05%），張嘉郡已依法聲請重新計票",
+      "candidates": [
+        { "ballotNo": 1, "name": "吳炳輝", "party": "無黨籍", "partyCode": "IND", "votes": 3103, "voteShare": 0.86, "elected": false },
+        { "ballotNo": 2, "id": "chang_c_c", "name": "張嘉郡", "party": "中國國民黨", "partyCode": "KMT", "votes": 178184, "voteShare": 49.16, "elected": false },
+        { "ballotNo": 3, "id": "liu_c_k", "name": "劉建國", "party": "民主進步黨", "partyCode": "DPP", "votes": 178357, "voteShare": 49.21, "elected": true },
+        { "ballotNo": 4, "name": "林佳瑜", "party": "無黨籍", "partyCode": "IND", "votes": 2829, "voteShare": 0.78, "elected": false }
+      ]
+    },
+    {
+      "city": "chiayicity",
+      "cityName": "嘉義市",
+      "electionId": "2026-chiayicity-mayor",
+      "metro": false,
+      "region": "south",
+      "eligibleVoters": 217540,
+      "totalVotes": 133582,
+      "validVotes": 131034,
+      "invalidVotes": 2548,
+      "turnout": 61.41,
+      "note": "政黨輪替！王美惠（53.28%）擊敗藍白共推民眾黨張啓楷（42.25%）",
+      "candidates": [
+        { "ballotNo": 1, "name": "王義成", "party": "無黨籍", "partyCode": "IND", "votes": 440, "voteShare": 0.34, "elected": false },
+        { "ballotNo": 2, "name": "陳愷璜", "party": "無黨籍", "partyCode": "IND", "votes": 2240, "voteShare": 1.71, "elected": false },
+        { "ballotNo": 3, "id": "chang_c_k", "name": "張啓楷", "party": "台灣民眾黨", "partyCode": "TPP", "votes": 55364, "voteShare": 42.25, "elected": false },
+        { "ballotNo": 4, "id": "wang_m_h", "name": "王美惠", "party": "民主進步黨", "partyCode": "DPP", "votes": 69815, "voteShare": 53.28, "elected": true },
+        { "ballotNo": 5, "name": "黃宏成台灣阿成世界偉人財神總統", "party": "無黨籍", "partyCode": "IND", "votes": 3175, "voteShare": 2.42, "elected": false }
+      ]
+    },
+    {
+      "city": "chiayicounty",
+      "cityName": "嘉義縣",
+      "electionId": "2026-chiayicounty-mayor",
+      "metro": false,
+      "region": "south",
+      "eligibleVoters": 413028,
+      "totalVotes": 274977,
+      "validVotes": 266783,
+      "invalidVotes": 8194,
+      "turnout": 66.58,
+      "note": "蔡易餘（55.87%）接棒翁章梁，在野共推無黨籍吳品叡斬獲 44.13% 表現亮眼",
+      "candidates": [
+        { "ballotNo": 1, "id": "wu_p_j", "name": "吳品叡", "party": "無黨籍", "partyCode": "IND", "votes": 117743, "voteShare": 44.13, "elected": false },
+        { "ballotNo": 2, "id": "tsai_y_y", "name": "蔡易餘", "party": "民主進步黨", "partyCode": "DPP", "votes": 149040, "voteShare": 55.87, "elected": true }
+      ]
+    },
+    {
+      "city": "pingtung",
+      "cityName": "屏東縣",
+      "electionId": "2026-pingtung-mayor",
+      "metro": false,
+      "region": "south",
+      "eligibleVoters": 670027,
+      "totalVotes": 451890,
+      "validVotes": 440972,
+      "invalidVotes": 10918,
+      "turnout": 67.44,
+      "note": "周春米以 61.46% 大幅拉開領先連任，較 2022 險勝態勢顯著擴大",
+      "candidates": [
+        { "ballotNo": 1, "id": "su_c_c", "name": "蘇清泉", "party": "中國國民黨", "partyCode": "KMT", "votes": 169953, "voteShare": 38.54, "elected": false },
+        { "ballotNo": 2, "id": "chou_c_m", "name": "周春米", "party": "民主進步黨", "partyCode": "DPP", "votes": 271019, "voteShare": 61.46, "elected": true }
+      ]
+    },
+    {
+      "city": "yilan",
+      "cityName": "宜蘭縣",
+      "electionId": "2026-yilan-mayor",
+      "metro": false,
+      "region": "east",
+      "eligibleVoters": 380310,
+      "totalVotes": 249762,
+      "validVotes": 245288,
+      "invalidVotes": 4474,
+      "turnout": 65.67,
+      "note": "政黨輪替！民進黨林國漳（53.74%）擊敗藍白共推吳宗憲（44.33%）收復宜蘭",
+      "candidates": [
+        { "ballotNo": 1, "id": "lin_k_c", "name": "林國漳", "party": "民主進步黨", "partyCode": "DPP", "votes": 131828, "voteShare": 53.74, "elected": true },
+        { "ballotNo": 2, "name": "陳宏毅", "party": "無黨籍", "partyCode": "IND", "votes": 1570, "voteShare": 0.64, "elected": false },
+        { "ballotNo": 3, "id": "wu_t_h", "name": "吳宗憲", "party": "中國國民黨", "partyCode": "KMT", "votes": 108735, "voteShare": 44.33, "elected": false },
+        { "ballotNo": 4, "name": "劉燦輝", "party": "無黨籍", "partyCode": "IND", "votes": 877, "voteShare": 0.36, "elected": false },
+        { "ballotNo": 5, "name": "楊鉯婷", "party": "無黨籍", "partyCode": "IND", "votes": 2278, "voteShare": 0.93, "elected": false }
+      ]
+    },
+    {
+      "city": "hualien",
+      "cityName": "花蓮縣",
+      "electionId": "2026-hualien-mayor",
+      "metro": false,
+      "region": "east",
+      "eligibleVoters": 264472,
+      "totalVotes": 169944,
+      "validVotes": 167302,
+      "invalidVotes": 2642,
+      "turnout": 64.26,
+      "recount": true,
+      "note": "激戰驚險守住！游淑貞僅領先張峻 357 票（0.21%），張峻陣營已依法聲請驗票",
+      "candidates": [
+        { "ballotNo": 1, "id": "wei_c_h", "name": "魏嘉賢", "party": "無黨籍", "partyCode": "IND", "votes": 41013, "voteShare": 24.51, "elected": false },
+        { "ballotNo": 2, "id": "chang_c", "name": "張峻", "party": "無黨籍", "partyCode": "IND", "votes": 62656, "voteShare": 37.45, "elected": false },
+        { "ballotNo": 3, "id": "yu_s_c", "name": "游淑貞", "party": "中國國民黨", "partyCode": "KMT", "votes": 63013, "voteShare": 37.66, "elected": true },
+        { "ballotNo": 4, "name": "羅佩秦", "party": "台灣工黨", "partyCode": "OTHER", "votes": 620, "voteShare": 0.37, "elected": false }
+      ]
+    },
+    {
+      "city": "taitung",
+      "cityName": "臺東縣",
+      "electionId": "2026-taitung-mayor",
+      "metro": false,
+      "region": "east",
+      "eligibleVoters": 176528,
+      "totalVotes": 114833,
+      "validVotes": 112213,
+      "invalidVotes": 2620,
+      "turnout": 65.05,
+      "note": "吳秀華以 61.35% 順利接棒饒慶鈴，為藍營守住臺東",
+      "candidates": [
+        { "ballotNo": 1, "name": "李吳穎智", "party": "無黨籍", "partyCode": "IND", "votes": 1374, "voteShare": 1.22, "elected": false },
+        { "ballotNo": 2, "id": "chen_y", "name": "陳瑩", "party": "民主進步黨", "partyCode": "DPP", "votes": 40832, "voteShare": 36.39, "elected": false },
+        { "ballotNo": 3, "name": "王志偉", "party": "無黨籍", "partyCode": "IND", "votes": 1162, "voteShare": 1.04, "elected": false },
+        { "ballotNo": 4, "id": "wu_s_h", "name": "吳秀華", "party": "中國國民黨", "partyCode": "KMT", "votes": 68845, "voteShare": 61.35, "elected": true }
+      ]
+    },
+    {
+      "city": "penghu",
+      "cityName": "澎湖縣",
+      "electionId": "2026-penghu-mayor",
+      "metro": false,
+      "region": "islands",
+      "eligibleVoters": 92310,
+      "totalVotes": 52691,
+      "validVotes": 51688,
+      "invalidVotes": 1003,
+      "turnout": 57.08,
+      "note": "政黨輪替！國民黨陳振中（42.24%）在三強競逐下擊敗吳淑瑾（31.34%）與葉竹林（19.95%）",
+      "candidates": [
+        { "ballotNo": 1, "name": "許智富", "party": "無黨籍", "partyCode": "IND", "votes": 2106, "voteShare": 4.07, "elected": false },
+        { "ballotNo": 2, "name": "周倪安", "party": "台灣團結聯盟", "partyCode": "OTHER", "votes": 790, "voteShare": 1.53, "elected": false },
+        { "ballotNo": 3, "id": "yeh_c_l", "name": "葉竹林", "party": "無黨籍", "partyCode": "IND", "votes": 10313, "voteShare": 19.95, "elected": false },
+        { "ballotNo": 4, "id": "wu_s_c", "name": "吳淑瑾", "party": "民主進步黨", "partyCode": "DPP", "votes": 16198, "voteShare": 31.34, "elected": false },
+        { "ballotNo": 5, "id": "chen_c_c", "name": "陳振中", "party": "中國國民黨", "partyCode": "KMT", "votes": 21832, "voteShare": 42.24, "elected": true },
+        { "ballotNo": 6, "name": "陳盡川", "party": "無黨籍", "partyCode": "IND", "votes": 449, "voteShare": 0.87, "elected": false }
+      ]
+    },
+    {
+      "city": "kinmen",
+      "cityName": "金門縣",
+      "electionId": "2026-kinmen-mayor",
+      "metro": false,
+      "region": "islands",
+      "eligibleVoters": 121150,
+      "totalVotes": 46761,
+      "validVotes": 45277,
+      "invalidVotes": 1484,
+      "turnout": 38.60,
+      "note": "國民黨陳玉珍以 63.50% 大勝當選，全臺最低投票率（38.60%）",
+      "candidates": [
+        { "ballotNo": 1, "name": "張國威", "party": "無黨籍", "partyCode": "IND", "votes": 1040, "voteShare": 2.30, "elected": false },
+        { "ballotNo": 2, "id": "lee_w_l", "name": "李文良", "party": "無黨籍", "partyCode": "IND", "votes": 13253, "voteShare": 29.27, "elected": false },
+        { "ballotNo": 3, "name": "洪和成", "party": "無黨籍", "partyCode": "IND", "votes": 606, "voteShare": 1.34, "elected": false },
+        { "ballotNo": 4, "name": "張火木", "party": "無黨籍", "partyCode": "IND", "votes": 145, "voteShare": 0.32, "elected": false },
+        { "ballotNo": 5, "id": "chen_y_c", "name": "陳玉珍", "party": "中國國民黨", "partyCode": "KMT", "votes": 28750, "voteShare": 63.50, "elected": true },
+        { "ballotNo": 6, "name": "梁文韜", "party": "無黨籍", "partyCode": "IND", "votes": 763, "voteShare": 1.69, "elected": false },
+        { "ballotNo": 7, "name": "黃世團", "party": "無黨籍", "partyCode": "IND", "votes": 720, "voteShare": 1.59, "elected": false }
+      ]
+    },
+    {
+      "city": "lienchiang",
+      "cityName": "連江縣",
+      "electionId": "2026-lienchiang-mayor",
+      "metro": false,
+      "region": "islands",
+      "eligibleVoters": 11679,
+      "totalVotes": 7926,
+      "validVotes": 7705,
+      "invalidVotes": 221,
+      "turnout": 67.87,
+      "note": "王忠銘以 58.33% 順利連任",
+      "candidates": [
+        { "ballotNo": 1, "id": "wang_c_m", "name": "王忠銘", "party": "中國國民黨", "partyCode": "KMT", "votes": 4494, "voteShare": 58.33, "elected": true },
+        { "ballotNo": 2, "id": "tsao_e_y", "name": "曹爾元", "party": "無黨籍", "partyCode": "IND", "votes": 3211, "voteShare": 41.67, "elected": false }
+      ]
+    }
+  ]
+}

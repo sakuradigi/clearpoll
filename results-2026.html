@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="description" content="2026年（民國115年）九合一縣市長選舉中選會完整開票結果、全臺22縣市得票統計，以及 ClearPoll 六都封關預測誤差檢討與模型校正報告。">
+  <title>2026 縣市長開票結果與模型檢討 — ClearPoll 透析民調</title>
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🗳️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css?v=20261130a">
+  <link rel="stylesheet" href="css/results2026.css?v=20261130a">
+</head>
+<body>
+  <!-- ===== Header ===== -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a href="index.html" class="site-logo" style="text-decoration: none; color: inherit;">
+        <div class="logo-icon">📊</div>
+        <span>ClearPoll</span>
+        <span class="logo-sub">透析民調</span>
+      </a>
+
+      <nav class="header-nav" aria-label="主導覽">
+        <a class="nav-link" href="index.html#dashboard">選情總覽</a>
+        <a class="nav-link" href="index.html#detail">選區深度分析</a>
+        <a class="nav-link" href="index.html#methodology">方法與算式</a>
+        <a class="nav-link active" href="results-2026.html" aria-current="page">2026 開票與檢討</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container" style="padding-top: var(--space-xl); padding-bottom: var(--space-3xl);">
+    <!-- ===== Hero ===== -->
+    <section class="results-hero">
+      <div class="results-hero-badge">🗳️ 中選會官方計票彙整・2026-11-28 九合一地方選舉</div>
+      <h1>2026 縣市長選舉完整開票結果與封關預測檢討</h1>
+      <p class="results-hero-desc">
+        依據中央選舉委員會計票統計，完整收錄全臺 22 縣市（六直轄市＋16 縣市）全數候選人之號次、政黨、得票數、得票率與投票率，並以六都為核心，逐案檢討 ClearPoll 封關預測模型（標準 CDPSM 與 2022 回溯加權）及各民調機構之誤差成因與未來校正方向。
+      </p>
+      <div class="results-hero-note" id="announcementNote">
+        載入中選會開票資料中...
+      </div>
+    </section>
+
+    <!-- ===== Quick Anchor Navigation ===== -->
+    <nav class="results-anchor-nav" aria-label="頁面章節快速跳轉">
+      <a class="results-anchor-link" href="#allRacesSection">📋 22 縣市完整開票表</a>
+      <a class="results-anchor-link" href="#sixMetrosPostmortem">🔍 六都預測誤差檢討</a>
+      <a class="results-anchor-link" href="#pollsterAccuracySection">📊 六都封關民調機構準度</a>
+      <a class="results-anchor-link" href="#modelCalibrationSection">⚙️ 各縣市模型校正建議</a>
+    </nav>
+
+    <!-- ===== National KPI Summary ===== -->
+    <section class="results-kpi-grid" id="kpiSummaryGrid" aria-label="全國開票總覽指標">
+      <!-- Dynamically rendered -->
+    </section>
+
+    <!-- ===== Section 1: Complete 22-County CEC Results ===== -->
+    <section class="section" id="allRacesSection">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><span class="icon">📋</span> 全臺 22 縣市長選舉完整開票結果（中選會數據）</h2>
+          <p class="section-subtitle">涵蓋所有登記候選人（含小黨與無黨籍）之號次、推薦政黨、得票數、得票率及各縣市投票率，並附封關模型預估對照</p>
+        </div>
+      </div>
+
+      <div class="results-filter-bar" role="region" aria-label="縣市篩選與搜尋">
+        <div class="results-filter-groups" id="regionFilterGroup" role="group" aria-label="依區域篩選">
+          <button type="button" class="results-filter-btn" data-filter="all" aria-pressed="true">全部 22 縣市</button>
+          <button type="button" class="results-filter-btn" data-filter="metro" aria-pressed="false">六直轄市</button>
+          <button type="button" class="results-filter-btn" data-filter="north" aria-pressed="false">北部</button>
+          <button type="button" class="results-filter-btn" data-filter="central" aria-pressed="false">中部</button>
+          <button type="button" class="results-filter-btn" data-filter="south" aria-pressed="false">南部</button>
+          <button type="button" class="results-filter-btn" data-filter="east" aria-pressed="false">東部</button>
+          <button type="button" class="results-filter-btn" data-filter="islands" aria-pressed="false">離島</button>
+          <button type="button" class="results-filter-btn" data-filter="recount" aria-pressed="false">驗票激戰區</button>
+        </div>
+        <div class="results-search-box">
+          <label for="raceSearchInput" class="visually-hidden">搜尋縣市或候選人</label>
+          <input type="search" id="raceSearchInput" class="results-search-input" placeholder="搜尋縣市或候選人姓名...">
+        </div>
+      </div>
+
+      <div class="races-grid" id="racesGrid">
+        <!-- Dynamically rendered 22 county cards -->
+      </div>
+    </section>
+
+    <!-- ===== Section 2: Six Metros Post-Mortem ===== -->
+    <section class="section" id="sixMetrosPostmortem">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><span class="icon">🔍</span> 六都預測與實際結果落差檢討</h2>
+          <p class="section-subtitle">對比封關日（2026-11-18）ClearPoll 標準模型、2022 回溯加權模型與中選會實際開票結果</p>
+        </div>
+      </div>
+
+      <div class="postmortem-card">
+        <div class="cec-table-wrapper" tabindex="0" role="region" aria-labelledby="cap-six-metro-compare" style="margin-bottom: var(--space-xl);">
+          <table class="cec-table" id="sixMetroCompareTable">
+            <caption id="cap-six-metro-compare">六直轄市：實際開票 vs ClearPoll 封關預測誤差總表（誤差 = 模型預估當選人得票率 − 實際得票率）</caption>
+            <thead>
+              <tr>
+                <th>直轄市</th>
+                <th>實際當選人（得票率）</th>
+                <th>主要對手（得票率）</th>
+                <th class="num">投票率</th>
+                <th>標準模型（CDPSM）</th>
+                <th class="num">標準誤差</th>
+                <th>2022 回溯加權</th>
+                <th class="num">回溯誤差</th>
+              </tr>
+            </thead>
+            <tbody id="sixMetroCompareBody"></tbody>
+          </table>
+        </div>
+
+        <div class="chart-wrapper" style="height: 340px; margin-bottom: var(--space-lg);">
+          <canvas id="sixMetroErrorChart"></canvas>
+        </div>
+
+        <div class="metro-review-grid" id="sixMetroReviewCards">
+          <!-- Dynamically rendered six-metro root cause cards -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Section 3: Six-Metro Pollster Accuracy ===== -->
+    <section class="section" id="pollsterAccuracySection">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><span class="icon">📊</span> 六都封關期民調機構準度與系統性偏誤檢視（10/20–11/17）</h2>
+          <p class="section-subtitle">以兩大黨正規化藍綠差距（KMT% − DPP%）對比實際開票差距，正值代表偏藍高估、負值代表偏綠高估</p>
+        </div>
+      </div>
+
+      <div class="postmortem-card">
+        <div class="cec-table-wrapper" tabindex="0" role="region" aria-labelledby="cap-pollster-audit" style="max-block-size: min(560px, 75vh);">
+          <table class="cec-table">
+            <caption id="cap-pollster-audit">六都選前最後一個月（2026-10-20 起）公開民調與實際結果藍綠差距誤差表</caption>
+            <thead>
+              <tr>
+                <th>直轄市</th>
+                <th>發布日</th>
+                <th>調查機構／委託單位</th>
+                <th>抽樣法</th>
+                <th class="num">原始藍：綠</th>
+                <th class="num">正規化藍綠差</th>
+                <th class="num">實際藍綠差</th>
+                <th class="num">機構誤差（K−D）</th>
+              </tr>
+            </thead>
+            <tbody id="pollsterAuditBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Section 4: Model Calibration Roadmap ===== -->
+    <section class="section" id="modelCalibrationSection">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><span class="icon">⚙️</span> 各縣市模型如何調整以趨近現實結果</h2>
+          <p class="section-subtitle">基於 2026 實證開票數據，提出 5 項核心演算法校正與各類縣市分層調參方案</p>
+        </div>
+      </div>
+
+      <div class="postmortem-card">
+        <div class="calibration-grid" id="systemicCalibrationGrid"></div>
+
+        <div class="cec-table-wrapper" tabindex="0" role="region" aria-labelledby="cap-county-calibration" style="margin-top: var(--space-xl);">
+          <table class="cec-table">
+            <caption id="cap-county-calibration">重點縣市模型失準／偏誤診斷與具體參數調整對照表</caption>
+            <thead>
+              <tr>
+                <th>縣市／分群</th>
+                <th>2026 預測偏差特徵</th>
+                <th>核心失準成因</th>
+                <th>具體模型調整建議</th>
+              </tr>
+            </thead>
+            <tbody id="countyCalibrationBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        ClearPoll 透析民調<br>
+        <span>2026 選舉開票實證資料庫與模型檢討</span>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">返回主預測平台</a>
+        <a href="https://vote.cec.gov.tw/" target="_blank" rel="noopener">中選會計票網站</a>
+      </div>
+    </div>
+    <p class="footer-copy">
+      資料來源：中央選舉委員會（中選會）115年選舉計票統計。正式當選人名單以中選會審定公告為準。
+    </p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="js/model.js?v=20261130a"></script>
+  <script src="js/results2026.js?v=20261130a"></script>
+</body>
+</html>
