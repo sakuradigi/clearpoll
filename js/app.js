@@ -18,6 +18,22 @@
   let historicalRangeMode = 'all'; // 'all' (2016-2024) | 'recent' (2+2+2: 2020-2024)
   let historicalViewLayout = 'grid'; // 'grid' (2+2+2) | 'table' (full-width stacked tables)
   let chartRangeState = { preset: 'all', start: null, end: null }; // 'all' | '90d' | '60d' | '30d' | '14d' | 'custom'
+  const DEFAULT_SCENARIO_OPTIONS = {
+    undecidedLean: 0,
+    applyBiasCorrection: true,
+    usePriorUndecided: true,
+    applyRecallRaking: false,
+  };
+  let scenarioOverridesByElection = {};
+  try {
+    const savedScenarios = localStorage.getItem('clearPollScenarioByElection');
+    if (savedScenarios) {
+      const parsed = JSON.parse(savedScenarios);
+      if (parsed && typeof parsed === 'object') scenarioOverridesByElection = parsed;
+    }
+  } catch (e) {
+    console.warn('[ClearPoll] Failed to load saved per-city scenarios:', e);
+  }
   
   let electionsMetadata = null;
   let analysisResult = null;
@@ -1096,7 +1112,10 @@
         if (!historicalDemographicsData) {
           historicalDemographicsData = await loadJSON('data/history/historical-demographics.json');
         }
+        const cityScenario = getScenarioOptionsForElection(election.id);
+        const cityCustomized = isScenarioCustomized(cityScenario);
         const result = ClearPollModel.analyze(data.polls, data.pollsters, {
+          ...cityScenario,
           historicalDemographics: historicalDemographicsData,
           pastResults: data.pastResults
         });
@@ -1158,7 +1177,10 @@
             <div>
               <div class="dash-card-header">
                 <span class="dash-city-name">${election.cityName}</span>
-                <span class="dash-status-label ${statusClass}">${statusText}</span>
+                <div style="display: inline-flex; align-items: center; gap: 6px;">
+                  ${cityCustomized ? '<span class="dash-status-label" style="background: rgba(245, 158, 11, 0.16); color: #B45309; border: 1px solid rgba(245, 158, 11, 0.45);" title="此縣市已套用您於深度分析頁調整的獨立模擬參數">🔬 已自訂模擬</span>' : ''}
+                  <span class="dash-status-label ${statusClass}">${statusText}</span>
+                </div>
               </div>
               <div class="dash-card-body">
                 ${barsHtml}
@@ -2122,9 +2144,12 @@
       historicalDemographicsData = await loadJSON('data/history/historical-demographics.json');
     }
 
-    // Run analysis with scenario options, fundamentals, and historical past results
+    // Sync simulator controls to this election's own saved scenario before analyzing
+    syncSimulatorControlsToElection(election.id);
+
+    // Run analysis with this election's independent scenario options, fundamentals, and historical past results
     const scenarioOpts = {
-      ...getScenarioOptions(),
+      ...getScenarioOptionsForElection(election.id),
       historicalDemographics: historicalDemographicsData,
       pastResults: pastResults
     };
@@ -2201,7 +2226,49 @@
     banner.style.display = 'block';
   }
 
+  function isScenarioCustomized(opts) {
+    if (!opts) return false;
+    return Number(opts.undecidedLean || 0) !== DEFAULT_SCENARIO_OPTIONS.undecidedLean ||
+      Boolean(opts.applyBiasCorrection) !== DEFAULT_SCENARIO_OPTIONS.applyBiasCorrection ||
+      Boolean(opts.usePriorUndecided) !== DEFAULT_SCENARIO_OPTIONS.usePriorUndecided ||
+      Boolean(opts.applyRecallRaking) !== DEFAULT_SCENARIO_OPTIONS.applyRecallRaking;
+  }
+
+  function getScenarioOptionsForElection(electionId) {
+    const saved = electionId ? scenarioOverridesByElection[electionId] : null;
+    return {
+      ...DEFAULT_SCENARIO_OPTIONS,
+      ...(saved || {}),
+    };
+  }
+
+  function saveScenarioForElection(electionId, opts) {
+    if (!electionId) return;
+    if (isScenarioCustomized(opts)) {
+      scenarioOverridesByElection[electionId] = {
+        undecidedLean: Number(opts.undecidedLean || 0),
+        applyBiasCorrection: Boolean(opts.applyBiasCorrection),
+        usePriorUndecided: Boolean(opts.usePriorUndecided),
+        applyRecallRaking: Boolean(opts.applyRecallRaking),
+      };
+    } else {
+      delete scenarioOverridesByElection[electionId];
+    }
+    try {
+      localStorage.setItem('clearPollScenarioByElection', JSON.stringify(scenarioOverridesByElection));
+    } catch (e) {
+      console.warn('[ClearPoll] Failed to persist per-city scenarios:', e);
+    }
+  }
+
   function getScenarioOptions() {
+    if (currentElectionId) {
+      return getScenarioOptionsForElection(currentElectionId);
+    }
+    return readSimulatorDOMOptions();
+  }
+
+  function readSimulatorDOMOptions() {
     const undecidedLeanEl = $('simUndecidedLean');
     const applyBiasEl = $('simApplyBias');
     const priorUndecidedEl = $('simPriorUndecided');
@@ -2212,6 +2279,57 @@
       usePriorUndecided: priorUndecidedEl ? priorUndecidedEl.checked : true,
       applyRecallRaking: recallRakingEl ? recallRakingEl.checked : false,
     };
+  }
+
+  function updateSimulatorBadges() {
+    const slider = $('simUndecidedLean');
+    const valBadge = $('simUndecidedLeanVal');
+    const biasCheck = $('simApplyBias');
+    const biasBadge = $('simBiasVal');
+    const priorCheck = $('simPriorUndecided');
+    const priorBadge = $('simPriorVal');
+    const recallCheck = $('simRecallRaking');
+    const recallBadge = $('simRecallVal');
+    if (!slider || !biasCheck) return;
+
+    const val = parseFloat(slider.value);
+    if (valBadge) {
+      if (val === 0) {
+        valBadge.textContent = '50/50 中立等比';
+        valBadge.style.background = 'var(--color-accent-blue)';
+      } else if (val < 0) {
+        valBadge.textContent = `偏藍/野 (${(val * -6).toFixed(1)}%)`;
+        valBadge.style.background = '#3b82f6';
+      } else {
+        valBadge.textContent = `偏綠/執 (${(val * 6).toFixed(1)}%)`;
+        valBadge.style.background = '#10b981';
+      }
+    }
+    if (biasBadge) {
+      biasBadge.textContent = biasCheck.checked ? '已啟動' : '未啟動';
+      biasBadge.style.background = biasCheck.checked ? 'var(--color-accent-green)' : 'var(--color-text-tertiary)';
+    }
+    if (priorCheck && priorBadge) {
+      priorBadge.textContent = priorCheck.checked ? '70/30 先驗錨定' : '100% 傳統等比';
+      priorBadge.style.background = priorCheck.checked ? 'var(--color-accent-green)' : 'var(--color-text-tertiary)';
+    }
+    if (recallCheck && recallBadge) {
+      recallBadge.textContent = recallCheck.checked ? '已套用 2022 結構' : '標準模式';
+      recallBadge.style.background = recallCheck.checked ? '#f59e0b' : 'var(--color-text-tertiary)';
+    }
+  }
+
+  function syncSimulatorControlsToElection(electionId) {
+    const opts = getScenarioOptionsForElection(electionId);
+    const slider = $('simUndecidedLean');
+    const biasCheck = $('simApplyBias');
+    const priorCheck = $('simPriorUndecided');
+    const recallCheck = $('simRecallRaking');
+    if (slider) slider.value = String(opts.undecidedLean);
+    if (biasCheck) biasCheck.checked = opts.applyBiasCorrection;
+    if (priorCheck) priorCheck.checked = opts.usePriorUndecided;
+    if (recallCheck) recallCheck.checked = opts.applyRecallRaking;
+    updateSimulatorBadges();
   }
 
   function openPollDetailModal(poll, result) {
@@ -2328,105 +2446,37 @@
 
   function initScenarioSimulator() {
     const slider = $('simUndecidedLean');
-    const valBadge = $('simUndecidedLeanVal');
     const biasCheck = $('simApplyBias');
-    const biasBadge = $('simBiasVal');
     const priorCheck = $('simPriorUndecided');
-    const priorBadge = $('simPriorVal');
     const recallCheck = $('simRecallRaking');
-    const recallBadge = $('simRecallVal');
     const resetBtn = $('resetSimBtn');
 
     if (!slider || !biasCheck) return;
 
-    function updateLabels() {
-      const val = parseFloat(slider.value);
-      if (val === 0) {
-        valBadge.textContent = '50/50 中立等比';
-        valBadge.style.background = 'var(--color-accent-blue)';
-      } else if (val < 0) {
-        valBadge.textContent = `偏藍/野 (${(val * -6).toFixed(1)}%)`;
-        valBadge.style.background = '#3b82f6';
-      } else {
-        valBadge.textContent = `偏綠/執 (${(val * 6).toFixed(1)}%)`;
-        valBadge.style.background = '#10b981';
-      }
-
-      if (biasCheck.checked) {
-        biasBadge.textContent = '已啟動';
-        biasBadge.style.background = 'var(--color-accent-green)';
-      } else {
-        biasBadge.textContent = '未啟動';
-        biasBadge.style.background = 'var(--color-text-tertiary)';
-      }
-
-      if (priorCheck && priorBadge) {
-        if (priorCheck.checked) {
-          priorBadge.textContent = '70/30 先驗錨定';
-          priorBadge.style.background = 'var(--color-accent-green)';
-        } else {
-          priorBadge.textContent = '100% 傳統等比';
-          priorBadge.style.background = 'var(--color-text-tertiary)';
-        }
-      }
-
-      if (recallCheck && recallBadge) {
-        if (recallCheck.checked) {
-          recallBadge.textContent = '已套用 2022 結構';
-          recallBadge.style.background = '#f59e0b';
-        } else {
-          recallBadge.textContent = '標準模式';
-          recallBadge.style.background = 'var(--color-text-tertiary)';
-        }
-      }
-    }
-
-    slider.addEventListener('input', async () => {
-      updateLabels();
+    async function handleSimulatorChange() {
+      updateSimulatorBadges();
       if (currentElectionId) {
+        saveScenarioForElection(currentElectionId, readSimulatorDOMOptions());
         await loadAndRender(currentElectionId);
       }
-    });
-
-    biasCheck.addEventListener('change', async () => {
-      updateLabels();
-      if (currentElectionId) {
-        await loadAndRender(currentElectionId);
-      }
-    });
-
-    if (priorCheck) {
-      priorCheck.addEventListener('change', async () => {
-        updateLabels();
-        if (currentElectionId) {
-          await loadAndRender(currentElectionId);
-        }
-      });
     }
 
-    if (recallCheck) {
-      recallCheck.addEventListener('change', async () => {
-        updateLabels();
-        if (currentElectionId) {
-          await loadAndRender(currentElectionId);
-        }
-      });
-    }
+    slider.addEventListener('input', handleSimulatorChange);
+    biasCheck.addEventListener('change', handleSimulatorChange);
+    if (priorCheck) priorCheck.addEventListener('change', handleSimulatorChange);
+    if (recallCheck) recallCheck.addEventListener('change', handleSimulatorChange);
 
     if (resetBtn) {
       resetBtn.addEventListener('click', async () => {
-        slider.value = 0;
-        biasCheck.checked = true;
-        if (priorCheck) priorCheck.checked = true;
-        if (recallCheck) recallCheck.checked = false;
-        updateLabels();
         if (currentElectionId) {
+          saveScenarioForElection(currentElectionId, DEFAULT_SCENARIO_OPTIONS);
+          syncSimulatorControlsToElection(currentElectionId);
           await loadAndRender(currentElectionId);
         }
       });
     }
 
-    updateLabels();
+    syncSimulatorControlsToElection(currentElectionId);
   }
 
   let historicalDemographicsData = null;
