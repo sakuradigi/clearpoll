@@ -25,6 +25,7 @@
 }
 
 .results-hero h1 {
+  color: #FFFFFF;
   font-size: clamp(1.5rem, 3vw, 2.2rem);
   font-weight: 800;
   line-height: 1.25;
