@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="description" content="2026 台灣縣市長選舉 ClearPoll 經驗校正後回測預測版本 — 以通用機制規則（同源委託聚類降權、民調斷層保護、都會區溫和回溯）進行反事實回測與全臺 22 縣市誤差比較。">
+  <title>2026 經驗校正回測預測版本 — ClearPoll 透析民調</title>
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧪</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css?v=20261130c">
+  <link rel="stylesheet" href="css/results2026.css?v=20261130c">
+</head>
+<body>
+  <!-- ===== Header ===== -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a href="index.html" class="site-logo" style="text-decoration: none; color: inherit;">
+        <div class="logo-icon">📊</div>
+        <span>ClearPoll</span>
+        <span class="logo-sub">透析民調</span>
+      </a>
+
+      <nav class="header-nav" aria-label="主導覽">
+        <a class="nav-link" href="index.html#dashboard">選情總覽</a>
+        <a class="nav-link" href="index.html#detail">選區深度分析</a>
+        <a class="nav-link" href="results-2026.html">🗳️ 2026 開票與檢討</a>
+        <a class="nav-link active" href="backtest-2026.html" aria-current="page">🧪 經驗校正回測版</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container" style="padding-top: var(--space-xl); padding-bottom: var(--space-3xl);">
+    <!-- ===== Hero ===== -->
+    <section class="results-hero" style="background: linear-gradient(135deg, #1E1B4B 0%, #312E81 55%, #0F766E 100%);">
+      <div class="results-hero-badge">🧪 Post-2026 Empirical Calibration Backtest・通用機制反事實回測</div>
+      <h1>2026 經驗校正後回測預測版本（v2.0 通用機制實驗）</h1>
+      <p class="results-hero-desc">
+        本頁使用與 2026-11-18 封關時完全相同的原始民調數據，套用 **不寫死任何縣市名稱（County-Agnostic）** 的三項通用機制規則進行反事實回測，檢驗模型在修正「同源委託洗分」、「民調斷層真空」與「都會區電話拒訪偏態」後的真實提升幅度與統計邊界。
+      </p>
+      <div class="results-hero-note" style="background: rgba(16, 185, 129, 0.16); border-color: rgba(52, 211, 153, 0.45); color: #D1FAE5;">
+        🔬 方法論聲明：本頁屬於「事後驗證通用規則之回測模型（Post-Election Mechanistic Backtest）」，所有規則僅依據選前已知屬性（委託方性質、距投票日天數、是否為直轄市）運作，不對個別縣市進行手動特調。
+      </div>
+    </section>
+
+    <!-- ===== Interactive Rule Controls ===== -->
+    <section class="postmortem-card" aria-label="回測規則互動控制">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: var(--space-md);">
+        <div>
+          <h2 style="font-size: 1.08rem; font-weight: 800; margin-bottom: 4px;">⚙️ 通用機制規則開關（即時重算全臺 22 縣市回測）</h2>
+          <p style="font-size: 0.82rem; color: var(--color-text-secondary);">預設全數啟用經驗校正組合，您可個別開關測試每條規則對命中率與誤差的邊際貢獻。</p>
+        </div>
+        <button type="button" id="resetBacktestBtn" class="results-filter-btn">重設為經驗校正組合</button>
+      </div>
+
+      <div class="calibration-grid">
+        <label class="calibration-box" style="cursor: pointer; display: block;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
+            <h4 style="margin: 0;">1. 同源委託聚類衰減</h4>
+            <input type="checkbox" id="btRuleCluster" checked style="width: 18px; height: 18px; accent-color: #2563EB;">
+          </div>
+          <p>對黨團／黨部／競辦／事務所等非傳統媒體委託案施以 ×0.35 折減與連發衰減（0.4<sup>k-1</sup>），防止換殼分包洗分。</p>
+        </label>
+
+        <label class="calibration-box" style="cursor: pointer; display: block;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
+            <h4 style="margin: 0;">2. 民調斷層保護（&gt;30天）</h4>
+            <input type="checkbox" id="btRuleStale" checked style="width: 18px; height: 18px; accent-color: #2563EB;">
+          </div>
+          <p>若最新民調距投票日超過 30 天（如雲林 81 天、臺南 38 天），將基本盤先驗權重自動提高至 28%，避免過期民調獨大。</p>
+        </label>
+
+        <div class="calibration-box">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
+            <h4 style="margin: 0;">3. 都會區溫和回溯比例</h4>
+            <span id="btRecallBlendVal" class="race-tag metro">65%</span>
+          </div>
+          <input type="range" id="btRuleMetroRecall" min="0" max="100" step="5" value="65" style="width: 100%; accent-color: #2563EB; margin-bottom: 6px;">
+          <p>僅對直轄市套用指定比例的 2022 歷史結構平滑（非直轄市維持 0%），校正電話民調在都會區的隱性拒訪偏態。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== KPI Summary ===== -->
+    <section class="results-kpi-grid" id="backtestKpiGrid" aria-label="回測績效總覽">
+      <!-- Dynamically rendered -->
+    </section>
+
+    <!-- ===== Chart Comparison ===== -->
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><span class="icon">📉</span> 誤差收斂對比：原版標準模型 vs 經驗校正回測版</h2>
+          <p class="section-subtitle">比較六直轄市與非六都翻盤／緊繃焦點區之勝者得票率絕對誤差（%|預估 − 實際|，越低越準）</p>
+        </div>
+      </div>
+      <div class="postmortem-card">
+        <div class="chart-wrapper" style="height: 360px;">
+          <canvas id="backtestErrorCompareChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Full 22-County Backtest Table ===== -->
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><span class="icon">📋</span> 全臺 22 縣市封關回測完整對照表</h2>
+          <p class="section-subtitle">逐縣市檢視實際開票、原版標準預估、經驗校正回測預估與觸發之通用規則標籤</p>
+        </div>
+      </div>
+
+      <div class="postmortem-card">
+        <div class="cec-table-wrapper" tabindex="0" role="region" aria-labelledby="cap-backtest-22">
+          <table class="cec-table">
+            <caption id="cap-backtest-22">全臺 22 縣市：2026 實際結果 vs 原版標準模型 vs 經驗校正回測版</caption>
+            <thead>
+              <tr>
+                <th>縣市</th>
+                <th>實際開票結果</th>
+                <th>原版標準預估</th>
+                <th class="num">原誤差</th>
+                <th>經驗校正回測</th>
+                <th class="num">新誤差</th>
+                <th class="num">誤差改善</th>
+                <th>觸發通用規則</th>
+              </tr>
+            </thead>
+            <tbody id="backtestTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Methodological Clarification: ETtoday Online Panel Bias ===== -->
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><span class="icon">🔬</span> 方法論補充：為何不能因雙北結果就說 ETtoday 網路民調「沒偏誤」？</h2>
+          <p class="section-subtitle">跨區檢驗「封閉式網路會員 Panel」在北臺灣與南臺灣呈現的截然不同表現</p>
+        </div>
+      </div>
+
+      <div class="postmortem-card">
+        <div class="calibration-grid">
+          <div class="calibration-box">
+            <h4>📍 臺北／桃園：偏藍結構「剛好抵銷」電話偏綠</h4>
+            <p>ETtoday 採封閉式網路會員問卷，樣本長期帶有都會藍白／年輕男性的選擇性結構偏態。在 2026 臺北（封關誤差 <strong>-1.2%</strong>）與桃園（<strong>+2.2%</strong>），這股「網路偏藍力道」剛好抵銷了傳統電話民調的「隱性藍拒訪」，才呈現出表面貼近開票的結果——這是<strong>雙重偏誤巧合對沖</strong>，而非抽樣無偏。</p>
+          </div>
+          <div class="calibration-box">
+            <h4>📍 高雄市：一離開北臺灣立刻暴露 +8.7% 偏藍誤差</h4>
+            <p>同樣的網路會員抽樣方法放到綠大於藍的高雄市，在 10/30 測出柯賴平盤（誤差 <strong>+6.9%</strong>），11/17 封關更做出柯志恩 46.1% 反超賴瑞隆 44.6%（誤差達 <strong>+8.7%</strong>），與實際賴贏 7.11% 大相逕庭。這證明網路 Panel 的偏誤是跨區存在的系統性結構問題。</p>
+          </div>
+          <div class="calibration-box">
+            <h4>⚙️ 未來校正方向：分區 × 方法論 House Effect</h4>
+            <p>科學的模型不應因為某家機構在單一都會區猜對就賦予免死金牌，也不應全盤否定網路資料，而是建立<strong>「北／中／南分區 × 調查方法」動態偏誤矩陣</strong>，在模型底層直接扣除可測量的系統性機構常數偏移。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        ClearPoll 透析民調<br>
+        <span>2026 經驗校正回測實驗版本</span>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">返回主預測平台</a>
+        <a href="results-2026.html">2026 開票與檢討</a>
+      </div>
+    </div>
+    <p class="footer-copy">
+      ClearPoll 透明民調分析模型實證回測報告。所有反事實計算皆基於 2026-11-18 封關前公開民調與中選會開票實績。
+    </p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="js/model.js?v=20261130c"></script>
+  <script src="js/backtest2026.js?v=20261130c"></script>
+</body>
+</html>
