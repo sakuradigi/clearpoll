@@ -37,7 +37,7 @@
   let currentRace = 'mayor'; // 'mayor' | 'council'
   let currentEd = 0; // 0 = city-wide (council), 1..totalEds = specific district
   let selectedVillageKey = null; // "行政區|村里"
-  let currentColorMode = 'party';
+  let currentColorMode = 'party_depth';
   const expandedDistricts = new Set();
 
   // Map state
@@ -240,7 +240,7 @@
 
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('d', dParts.join(' '));
-      path.setAttribute('class', 'd4-vil-path' + (split ? ' is-split' : ''));
+      path.setAttribute('class', 'd4-vil-path');
       path.dataset.key = key;
       path.dataset.ed = String(ed);
       frag.appendChild(path);
@@ -443,7 +443,16 @@
       let fill = '#cbd5e1';
       if (currentRace === 'council' && currentEd === 0) {
         if (vIdx) {
-          if (currentColorMode === 'party') {
+          if (currentColorMode === 'party_depth') {
+            const shares = [
+              ['KMT', vIdx.kmtShare],
+              ['DPP', vIdx.dppShare],
+              ['IND', vIdx.indShare],
+            ].sort((a, b) => b[1] - a[1]);
+            const margin = Math.max(0, shares[0][1] - shares[1][1]);
+            const t = 0.20 + 0.80 * Math.min(1, margin / 40);
+            fill = lerpColor('#ffffff', colorForParty(shares[0][0]), t);
+          } else if (currentColorMode === 'party') {
             fill = lerpColor('#ffffff', colorForParty(vIdx.topPartyCode), 0.72);
           } else if (currentColorMode === 'turnout') {
             fill = lerpColor('#fef3c7', '#0f766e', (vIdx.turnout - 48) / 28);
@@ -462,6 +471,26 @@
             fill = lerpColor('#f1f5f9', partyHex, (pct - candMin) / (candMax - candMin));
           } else if (currentColorMode === 'turnout') {
             fill = lerpColor('#fef3c7', '#0f766e', (dv.turnout - 48) / 28);
+          } else if (currentColorMode === 'party_depth') {
+            const valid = dv.valid || 1;
+            if (currentRace === 'mayor') {
+              const ranked = dv.votes
+                .map((n, i) => ({ code: activeData.candidates[i].partyCode, pct: n / valid * 100 }))
+                .sort((a, b) => b.pct - a.pct);
+              const margin = ranked.length > 1 ? Math.max(0, ranked[0].pct - ranked[1].pct) : ranked[0].pct;
+              const t = 0.20 + 0.80 * Math.min(1, margin / 40);
+              fill = lerpColor('#ffffff', colorForParty(ranked[0].code), t);
+            } else {
+              const pSum = {};
+              dv.votes.forEach((n, i) => {
+                const pc = activeData.candidates[i].partyCode;
+                pSum[pc] = (pSum[pc] || 0) + n / valid * 100;
+              });
+              const ranked = Object.entries(pSum).sort((a, b) => b[1] - a[1]);
+              const margin = ranked.length > 1 ? Math.max(0, ranked[0][1] - ranked[1][1]) : ranked[0][1];
+              const t = 0.20 + 0.80 * Math.min(1, margin / 40);
+              fill = lerpColor('#ffffff', colorForParty(ranked[0][0]), t);
+            }
           } else {
             let topI = 0;
             for (let i = 1; i < dv.votes.length; i++) {
@@ -479,8 +508,24 @@
 
   function updateLegend(activeData, candIdx, candMin, candMax) {
     const el = document.getElementById('legend-text');
+    const depthRampHtml = `
+      <span class="kh-legend-ramp">
+        <span>著色：政黨勝出與得票深度（</span>
+        <span class="kh-legend-swatches" aria-hidden="true">
+          <span style="background:#1d4ed8;"></span>
+          <span style="background:#60a5fa;"></span>
+          <span style="background:#dbeafe;"></span>
+          <span style="background:#dcfce7;"></span>
+          <span style="background:#4ade80;"></span>
+          <span style="background:#15803d;"></span>
+        </span>
+        <span>深藍 +30% ↔ 激戰 ↔ 深綠 +30%）</span>
+      </span>`;
+
     if (currentRace === 'council' && currentEd === 0) {
-      if (currentColorMode === 'party') {
+      if (currentColorMode === 'party_depth') {
+        el.innerHTML = depthRampHtml;
+      } else if (currentColorMode === 'party') {
         el.innerHTML = '著色：里內議員政黨總得票最高者（<span style="color:#2563eb;font-weight:700;">■ 藍</span> / <span style="color:#16a34a;font-weight:700;">■ 綠</span> / <span style="color:#64748b;font-weight:700;">■ 無黨及其他</span>）';
       } else if (currentColorMode === 'turnout') {
         el.textContent = '著色：各里投票率（淺黃 48% → 深青 76%+）';
@@ -495,6 +540,8 @@
         el.textContent = `著色：${c.ballotNo}號 ${c.name}（${candMin.toFixed(1)}% → ${candMax.toFixed(1)}%）`;
       } else if (currentColorMode === 'turnout') {
         el.textContent = '著色：各里投票率';
+      } else if (currentColorMode === 'party_depth') {
+        el.innerHTML = depthRampHtml;
       } else {
         el.textContent = currentRace === 'mayor'
           ? '著色：各里市長最高票候選人所屬政黨（藍／綠／其他）'
@@ -507,7 +554,8 @@
     colorSelectEl.innerHTML = '';
     if (currentRace === 'council' && currentEd === 0) {
       const opts = [
-        ['party', '里內最大政黨（藍／綠／無）'],
+        ['party_depth', '政黨勝出與得票深度（藍綠深淺）'],
+        ['party', '里內最大政黨（單色）'],
         ['turnout', '投票率（%）'],
         ['kmt', '國民黨合計得票率（%）'],
         ['dpp', '民進黨合計得票率（%）'],
@@ -518,13 +566,14 @@
         o.textContent = label;
         colorSelectEl.appendChild(o);
       }
-      if (!['party', 'turnout', 'kmt', 'dpp'].includes(currentColorMode)) {
-        currentColorMode = 'party';
+      if (!['party_depth', 'party', 'turnout', 'kmt', 'dpp'].includes(currentColorMode)) {
+        currentColorMode = 'party_depth';
       }
       colorSelectEl.value = currentColorMode;
     } else if (activeData) {
       const baseOpts = [
-        ['party', currentRace === 'mayor' ? '該里市長勝出政黨' : '該里議員最高票政黨'],
+        ['party_depth', '政黨勝出與得票深度（藍綠深淺）'],
+        ['party', currentRace === 'mayor' ? '該里市長勝出政黨（單色）' : '該里議員最高票政黨（單色）'],
         ['turnout', '投票率（%）'],
       ];
       for (const [val, label] of baseOpts) {
@@ -540,7 +589,7 @@
         colorSelectEl.appendChild(o);
       });
       if (!colorSelectEl.querySelector(`option[value="${currentColorMode}"]`)) {
-        currentColorMode = 'party';
+        currentColorMode = 'party_depth';
       }
       colorSelectEl.value = currentColorMode;
     }
@@ -794,14 +843,14 @@
       `;
       tbody.innerHTML = bundle.indexData.districts.map((d) => `
         <tr style="cursor:pointer;" data-ed="${d.edNo}">
-          <td><strong>第 ${d.edNo} 選舉區</strong></td>
-          <td>${esc(d.type)}</td>
+          <td class="kh-nowrap"><strong>第 ${d.edNo} 選舉區</strong></td>
+          <td class="kh-nowrap">${esc(d.type)}</td>
           <td style="font-size:0.8rem;">${esc(d.adminDistricts.join('、'))}</td>
-          <td style="text-align:right;">${d.seats}</td>
-          <td style="text-align:right;">${fmtNum(d.eligible)}</td>
-          <td style="text-align:right;">${fmtNum(d.validVotes)}</td>
-          <td style="text-align:right;">${d.turnout.toFixed(2)}%</td>
-          <td>${esc(d.topCandidate.name)}（${fmtNum(d.topCandidate.votes)} / ${d.topCandidate.voteShare}%）</td>
+          <td class="kh-nowrap" style="text-align:right;">${d.seats}</td>
+          <td class="kh-nowrap" style="text-align:right;">${fmtNum(d.eligible)}</td>
+          <td class="kh-nowrap" style="text-align:right;">${fmtNum(d.validVotes)}</td>
+          <td class="kh-nowrap" style="text-align:right;">${d.turnout.toFixed(2)}%</td>
+          <td class="kh-nowrap">${esc(d.topCandidate.name)}（${fmtNum(d.topCandidate.votes)} / ${d.topCandidate.voteShare}%）</td>
         </tr>
       `).join('');
       tbody.querySelectorAll('tr').forEach((tr) => {
@@ -965,20 +1014,20 @@
       const valid = g.valid || 1;
       htmlParts.push(`
         <tr class="kh-dist-row" data-dist="${esc(g.district)}">
-          <td>
+          <td class="kh-nowrap">
             <button type="button" class="kh-dist-toggle ${isOpen ? 'is-open' : ''}">
               ${isOpen ? '▼ 收合' : `▶ 展開 ${g.villages.length} 里`}
             </button>
           </td>
-          <td><strong>${esc(g.district)}</strong></td>
-          <td style="text-align:right;">${g.villages.length}</td>
-          <td style="text-align:right;">${fmtNum(g.eligible)}</td>
-          <td style="text-align:right;">${fmtNum(g.valid)}</td>
-          <td style="text-align:right;">${g.turnout.toFixed(2)}%</td>
+          <td class="kh-nowrap"><strong>${esc(g.district)}</strong></td>
+          <td class="kh-nowrap" style="text-align:right;">${g.villages.length}</td>
+          <td class="kh-nowrap" style="text-align:right;">${fmtNum(g.eligible)}</td>
+          <td class="kh-nowrap" style="text-align:right;">${fmtNum(g.valid)}</td>
+          <td class="kh-nowrap" style="text-align:right;">${g.turnout.toFixed(2)}%</td>
           ${isCouncilCityWide
-            ? `<td style="text-align:right;color:#1d4ed8;font-weight:600;">${g.kmtShare.toFixed(1)}%</td>
-               <td style="text-align:right;color:#15803d;font-weight:600;">${g.dppShare.toFixed(1)}%</td>`
-            : topCands.map((c) => `<td style="text-align:right;font-size:0.8rem;">${fmtNum(g.votes[c.idx])}<br><span style="color:#64748b;">${(g.votes[c.idx] / valid * 100).toFixed(1)}%</span></td>`).join('')}
+            ? `<td class="kh-nowrap" style="text-align:right;color:#1d4ed8;font-weight:600;">${g.kmtShare.toFixed(1)}%</td>
+               <td class="kh-nowrap" style="text-align:right;color:#15803d;font-weight:600;">${g.dppShare.toFixed(1)}%</td>`
+            : topCands.map((c) => `<td class="kh-nowrap" style="text-align:right;font-size:0.79rem;">${fmtNum(g.votes[c.idx])} <span style="color:#64748b;">(${(g.votes[c.idx] / valid * 100).toFixed(1)}%)</span></td>`).join('')}
         </tr>
       `);
 
@@ -990,24 +1039,24 @@
           if (isCouncilCityWide) {
             return `
               <tr data-vkey="${esc(vkey)}" style="cursor:pointer;${isSel ? 'background:#fefce8;' : ''}">
-                <td><strong>${esc(v.village)}</strong></td>
-                <td style="text-align:right;">第 ${v.ed} 區</td>
-                <td style="text-align:right;">${fmtNum(v.eligible)}</td>
-                <td style="text-align:right;">${fmtNum(v.valid)}</td>
-                <td style="text-align:right;">${v.turnout.toFixed(2)}%</td>
-                <td style="text-align:right;color:#1d4ed8;">${v.kmtShare}%</td>
-                <td style="text-align:right;color:#15803d;">${v.dppShare}%</td>
-                <td>${esc(v.topCand)}（${v.topCandShare}%）</td>
+                <td class="kh-nowrap"><strong>${esc(v.village)}</strong></td>
+                <td class="kh-nowrap" style="text-align:right;">第 ${v.ed} 區</td>
+                <td class="kh-nowrap" style="text-align:right;">${fmtNum(v.eligible)}</td>
+                <td class="kh-nowrap" style="text-align:right;">${fmtNum(v.valid)}</td>
+                <td class="kh-nowrap" style="text-align:right;">${v.turnout.toFixed(2)}%</td>
+                <td class="kh-nowrap" style="text-align:right;color:#1d4ed8;">${v.kmtShare}%</td>
+                <td class="kh-nowrap" style="text-align:right;color:#15803d;">${v.dppShare}%</td>
+                <td class="kh-nowrap">${esc(v.topCand)}（${v.topCandShare}%）</td>
               </tr>
             `;
           }
           return `
             <tr data-vkey="${esc(vkey)}" style="cursor:pointer;${isSel ? 'background:#fefce8;' : ''}">
-              <td><strong>${esc(v.village)}</strong></td>
-              <td style="text-align:right;">${fmtNum(v.eligible)}</td>
-              <td style="text-align:right;">${fmtNum(v.valid)}</td>
-              <td style="text-align:right;">${v.turnout.toFixed(2)}%</td>
-              ${topCands.map((c) => `<td style="text-align:right;">${fmtNum(v.votes[c.idx])} <span style="color:#64748b;">(${(v.votes[c.idx] / vv * 100).toFixed(1)}%)</span></td>`).join('')}
+              <td class="kh-nowrap"><strong>${esc(v.village)}</strong></td>
+              <td class="kh-nowrap" style="text-align:right;">${fmtNum(v.eligible)}</td>
+              <td class="kh-nowrap" style="text-align:right;">${fmtNum(v.valid)}</td>
+              <td class="kh-nowrap" style="text-align:right;">${v.turnout.toFixed(2)}%</td>
+              ${topCands.map((c) => `<td class="kh-nowrap" style="text-align:right;">${fmtNum(v.votes[c.idx])} <span style="color:#64748b;">(${(v.votes[c.idx] / vv * 100).toFixed(1)}%)</span></td>`).join('')}
             </tr>
           `;
         }).join('');
