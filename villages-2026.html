@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>2026 村里開票數據分析（臺北市・高雄市）— ClearPoll 透析民調</title>
+  <meta name="description" content="依中選會 2026 年投開票所原始計票明細與國土測繪中心最新村里界圖資，重新聚合臺北市（456 里）與高雄市（893 里）市長及議員得票數據。" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📍</text></svg>" />
+  <link rel="stylesheet" href="css/style.css?v=20261204c" />
+  <link rel="stylesheet" href="css/results2026.css?v=20261204c" />
+</head>
+<body>
+  <!-- ===== Header ===== -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a href="index.html" class="site-logo" style="text-decoration: none; color: inherit;">
+        <div class="logo-icon">📊</div>
+        <span>ClearPoll</span>
+        <span class="logo-sub">透析民調</span>
+      </a>
+
+      <nav class="header-nav" aria-label="主導覽">
+        <div class="nav-dropdown">
+          <button type="button" class="nav-link">📊 民調預測 ▾</button>
+          <div class="nav-dropdown-menu">
+            <a class="nav-dropdown-item" href="index.html#dashboard">選情總覽</a>
+            <a class="nav-dropdown-item" href="index.html#detail">選區深度分析</a>
+            <a class="nav-dropdown-item" href="index.html#methodology">方法與算式</a>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <button type="button" class="nav-link">🗳️ 開票與檢討 ▾</button>
+          <div class="nav-dropdown-menu">
+            <a class="nav-dropdown-item" href="results-2026.html">2026 真實開票與誤差檢討</a>
+            <a class="nav-dropdown-item" href="backtest-2026.html">v2.0 經驗校正回測版</a>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <button type="button" class="nav-link active">📍 村里開票數據 ▾</button>
+          <div class="nav-dropdown-menu">
+            <a class="nav-dropdown-item" href="villages-2026.html?city=taipei">臺北市（市長・議員 456 里）</a>
+            <a class="nav-dropdown-item" href="villages-2026.html?city=kaohsiung">高雄市（市長・議員 893 里）</a>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container" style="padding-top: var(--space-xl); padding-bottom: var(--space-3xl);">
+    <!-- ===== Neutral Hero ===== -->
+    <section class="results-hero" aria-labelledby="hero-title">
+      <div class="results-hero-badge" id="hero-badge">📍 2026-11-28 選舉（12/04 公告確認）・投開票所原始明細聚合</div>
+      <h1 id="hero-title">2026 村里開票數據與地圖分析</h1>
+      <p class="results-hero-desc" id="hero-desc">
+        直接解析中央選舉委員會 2026 年各投開票所原始計票明細（<code>縣表3-1</code> 市長、<code>縣表3-2</code> 議員），依國土測繪中心最新村里界線圖資（<code>115/11/26</code>）重新聚合，先選擇城市，再切換市長或議員各選區，提供滿版縮放地圖、總得票表與行政區收合村里明細。
+      </p>
+    </section>
+
+    <!-- ===== 4 Neutral Dynamic KPI Cards ===== -->
+    <section class="results-kpi-grid" aria-label="選區關鍵指標">
+      <article class="results-kpi-card">
+        <div class="results-kpi-label" id="kpi-1-label">目前檢視範圍</div>
+        <div class="results-kpi-value" id="kpi-1-value">載入中…</div>
+        <div class="results-kpi-sub" id="kpi-1-sub">—</div>
+      </article>
+      <article class="results-kpi-card">
+        <div class="results-kpi-label" id="kpi-2-label">選舉人與整體投票率</div>
+        <div class="results-kpi-value" id="kpi-2-value">—</div>
+        <div class="results-kpi-sub" id="kpi-2-sub">—</div>
+      </article>
+      <article class="results-kpi-card">
+        <div class="results-kpi-label" id="kpi-3-label">最高票當選人</div>
+        <div class="results-kpi-value" id="kpi-3-value">—</div>
+        <div class="results-kpi-sub" id="kpi-3-sub">—</div>
+      </article>
+      <article class="results-kpi-card">
+        <div class="results-kpi-label" id="kpi-4-label">村里與投開票所覆蓋</div>
+        <div class="results-kpi-value" id="kpi-4-value">—</div>
+        <div class="results-kpi-sub" id="kpi-4-sub">—</div>
+      </article>
+    </section>
+
+    <!-- ===== Top Control Bar: City -> Race -> District -> Village Search ===== -->
+    <section class="kh-control-bar" aria-label="城市、選舉類別與查詢控制列">
+      <div class="kh-mode-toggle" role="group" aria-label="城市切換">
+        <button type="button" class="kh-mode-btn" id="btn-city-taipei">🏙️ 臺北市</button>
+        <button type="button" class="kh-mode-btn is-active" id="btn-city-kaohsiung">⚓ 高雄市</button>
+      </div>
+
+      <div class="kh-mode-toggle" role="group" aria-label="選舉類別切換">
+        <button type="button" class="kh-mode-btn is-active" id="btn-race-mayor">🏛️ 市長選舉</button>
+        <button type="button" class="kh-mode-btn" id="btn-race-council">🏛️ 市議員選舉</button>
+      </div>
+
+      <label id="ed-select-wrap" style="display:none;align-items:center;gap:6px;font-size:0.84rem;font-weight:600;">
+        <span>選區：</span>
+        <select id="ed-select" class="kh-select-control" style="max-width:290px;">
+          <option value="0">全市區域選區總覽</option>
+          <optgroup label="區域選舉區" id="ed-opt-regional"></optgroup>
+          <optgroup label="原住民選舉區" id="ed-opt-indigenous"></optgroup>
+        </select>
+      </label>
+
+      <div class="kh-search-wrap">
+        <input
+          type="search"
+          id="village-search"
+          class="kh-search-input"
+          placeholder="🔍 搜尋行政區或里名（例如：大安 新龍、左營 高鐵…）"
+          autocomplete="off"
+          aria-label="搜尋行政區或里名"
+        />
+        <div id="village-search-results" class="kh-search-results" hidden></div>
+      </div>
+    </section>
+
+    <!-- ===== Layer 1: Full-width Landscape Map ===== -->
+    <section class="kh-map-fullwidth" aria-label="滿版互動地圖">
+      <div class="d4-panel-header">
+        <div>
+          <h2 id="map-panel-title" style="margin:0;font-size:1.1rem;">村里得票互動地圖</h2>
+          <p id="map-panel-desc" style="margin:4px 0 0;font-size:0.8rem;color:var(--color-text-secondary);">
+            支援滾輪縮放、左鍵拖曳平移，或點擊右上角工具列快速聚焦都會區；點選任一里可展開該里細部得票與投開票所明細。
+          </p>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;font-weight:600;">
+          <span>著色指標：</span>
+          <select id="map-color-select" class="kh-select-control"></select>
+        </label>
+      </div>
+
+      <div class="kh-map-stage">
+        <div class="kh-map-toolbar" aria-label="地圖縮放工具">
+          <div class="kh-map-tool-group">
+            <button type="button" class="kh-map-tool-btn" id="btn-zoom-in" title="放大">＋ 放大</button>
+            <button type="button" class="kh-map-tool-btn" id="btn-zoom-out" title="縮小">－ 縮小</button>
+            <button type="button" class="kh-map-tool-btn" id="btn-zoom-reset" title="重置視野">⌖ 重置</button>
+          </div>
+          <div class="kh-map-tool-group">
+            <button type="button" class="kh-map-tool-btn" id="btn-focus-metro" title="聚焦都會核心">🏙️ 聚焦都會核心</button>
+          </div>
+        </div>
+
+        <svg id="kh-map-svg" class="d4-map-svg" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid meet" role="img" aria-label="村里得票地圖"></svg>
+        <div id="map-tooltip" class="d4-map-tooltip" hidden></div>
+      </div>
+
+      <div class="d4-legend-bar" id="map-legend">
+        <span id="legend-text">載入圖資中…</span>
+        <span>資料來源：中選會 2026 投開票所明細・國土測繪中心村里界（115/11/26）</span>
+      </div>
+
+      <!-- Selected Village Drawer (appears cleanly below map on click/search) -->
+      <div id="selected-village-card" class="kh-selected-drawer" hidden aria-live="polite"></div>
+    </section>
+
+    <!-- ===== Layer 2: Summary Totals Table (Candidates or Council Districts) ===== -->
+    <section class="results-section" id="summary-table-section" style="margin-bottom:24px;" aria-labelledby="summary-title">
+      <div class="d4-panel-header" style="margin-bottom:12px;">
+        <div>
+          <h2 id="summary-title" style="margin:0;font-size:1.1rem;">總得票統計表</h2>
+          <p id="summary-desc" style="margin:4px 0 0;font-size:0.8rem;color:var(--color-text-secondary);">—</p>
+        </div>
+      </div>
+      <div class="table-wrap" style="overflow-x:auto;">
+        <table class="data-table kh-cand-table" id="summary-table">
+          <thead id="summary-thead"></thead>
+          <tbody id="summary-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== Layer 3: District Accordion Table (Villages inside expandable sub-rows) ===== -->
+    <section class="results-section" id="district-accordion-section" aria-labelledby="accordion-title">
+      <div class="d4-panel-header" style="margin-bottom:12px;">
+        <div>
+          <h2 id="accordion-title" style="margin:0;font-size:1.1rem;">各行政區得票彙總（展開看村里明細）</h2>
+          <p id="accordion-desc" style="margin:4px 0 0;font-size:0.8rem;color:var(--color-text-secondary);">
+            預設僅顯示行政區彙總，點擊任一行政區即可展開該區底下所有村里與候選人得票。
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="sort-select" class="kh-select-control" style="height:34px;">
+            <option value="default">依行政區預設順序</option>
+            <option value="turnout_desc">投票率由高到低</option>
+            <option value="valid_desc">有效票由高到低</option>
+          </select>
+          <button type="button" id="btn-export-district-csv" class="kh-btn-secondary">⬇ 匯出行政區 CSV</button>
+          <button type="button" id="btn-export-village-csv" class="kh-btn-primary">⬇ 匯出全部村里 CSV</button>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="overflow-x:auto;">
+        <table class="data-table kh-accordion-table" id="accordion-table">
+          <thead id="accordion-thead"></thead>
+          <tbody id="accordion-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="main-container">
+      <p>資料來源：中央選舉委員會 115 年直轄市長暨市議員選舉投開票所原始計票明細（<code>縣表3-1</code>、<code>縣表3-2</code>，2026-12-04 公告確認）與內政部國土測繪中心村里界圖資（<code>115/11/26</code>）。</p>
+    </div>
+  </footer>
+
+  <script src="js/villages2026.js?v=20261204c"></script>
+</body>
+</html>

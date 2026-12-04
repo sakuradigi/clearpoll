@@ -701,17 +701,19 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 10px 14px;
   padding: 14px 16px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 .kh-mode-toggle {
   display: inline-flex;
+  align-items: center;
+  height: 38px;
   background: #f1f5f9;
   padding: 3px;
   border-radius: var(--radius-sm);
@@ -721,19 +723,38 @@
 .kh-mode-btn {
   border: none;
   background: transparent;
-  padding: 6px 12px;
-  font-size: 0.82rem;
+  height: 30px;
+  padding: 0 12px;
+  font-size: 0.84rem;
   font-weight: 600;
   color: var(--color-text-secondary);
   border-radius: calc(var(--radius-sm) - 2px);
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.15s ease;
 }
 
 .kh-mode-btn.is-active {
   background: #ffffff;
   color: #0f172a;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+}
+
+.kh-select-control {
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.kh-select-control:focus,
+.kh-search-input:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
+  border-color: #2563eb;
 }
 
 .kh-search-wrap {
@@ -744,8 +765,9 @@
 
 .kh-search-input {
   width: 100%;
-  padding: 7px 12px;
-  border: 1px solid var(--color-border);
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
   border-radius: var(--radius-sm);
   font-size: 0.84rem;
   background: #ffffff;
@@ -756,7 +778,7 @@
   top: calc(100% + 4px);
   left: 0;
   right: 0;
-  max-height: 260px;
+  max-height: 280px;
   overflow-y: auto;
   background: #ffffff;
   border: 1px solid var(--color-border);
@@ -771,11 +793,11 @@
   align-items: center;
   width: 100%;
   text-align: left;
-  padding: 8px 12px;
+  padding: 9px 12px;
   border: none;
   border-bottom: 1px solid #f1f5f9;
   background: transparent;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   cursor: pointer;
 }
 
@@ -783,18 +805,33 @@
   background: #f8fafc;
 }
 
+/* Full-width Landscape Map Container */
+.kh-map-fullwidth {
+  width: 100%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 24px;
+}
+
 .kh-map-stage {
   position: relative;
+  width: 100%;
+  height: 60vh;
+  min-height: 480px;
+  max-height: 660px;
   overflow: hidden;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: #f8fafc;
   border: 1px solid #e2e8f0;
 }
 
 .kh-map-toolbar {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 12px;
+  right: 12px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -804,7 +841,7 @@
 .kh-map-tool-group {
   display: flex;
   flex-direction: column;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.95);
   border: 1px solid #cbd5e1;
   border-radius: var(--radius-sm);
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
@@ -815,8 +852,8 @@
   border: none;
   border-bottom: 1px solid #e2e8f0;
   background: transparent;
-  padding: 6px 10px;
-  font-size: 0.78rem;
+  padding: 7px 11px;
+  font-size: 0.8rem;
   font-weight: 700;
   color: #1e293b;
   cursor: pointer;
@@ -832,6 +869,9 @@
 }
 
 .d4-map-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
   cursor: grab;
   user-select: none;
   touch-action: none;
@@ -842,17 +882,148 @@
 }
 
 .d4-vil-path.is-dimmed {
-  opacity: 0.22;
+  opacity: 0.2;
 }
 
 .kh-ed-badge {
   display: inline-block;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 700;
   background: #e2e8f0;
   color: #1e293b;
+}
+
+/* Selected Village Drawer below Full-width Map */
+.kh-selected-drawer {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+}
+
+.kh-selected-drawer-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+/* Candidate Totals Table with Proportion Bars */
+.kh-cand-table th,
+.kh-cand-table td,
+.kh-accordion-table th,
+.kh-accordion-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+.kh-bar-track {
+  width: 100%;
+  min-width: 90px;
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.kh-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+/* District Accordion Table */
+.kh-dist-row {
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.kh-dist-row:hover {
+  background: #f8fafc;
+}
+
+.kh-dist-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.kh-dist-toggle.is-open {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.kh-subtable-row > td {
+  padding: 0 !important;
+  background: #f8fafc;
+}
+
+.kh-subtable-wrap {
+  padding: 12px 16px 16px 28px;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 2px solid #cbd5e1;
+  overflow-x: auto;
+}
+
+.kh-btn-secondary {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.kh-btn-secondary:hover {
+  background: #f1f5f9;
+}
+
+.kh-btn-primary {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid #0f766e;
+  background: #0f766e;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.kh-btn-primary:hover {
+  background: #115e59;
+}
+
+@media (max-width: 768px) {
+  .kh-map-fullwidth {
+    padding: 12px;
+  }
+  .kh-map-stage {
+    height: 48vh;
+    min-height: 320px;
+  }
+  .kh-subtable-wrap {
+    padding: 10px;
+  }
 }
 .d4-delta-neg { color: #B91C1C; font-weight: 700; }
 
