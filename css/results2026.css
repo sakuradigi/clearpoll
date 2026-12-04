@@ -914,10 +914,10 @@
 }
 
 /* Compact Table Styling for High-Density Election Data */
-.kh-cand-table th,
-.kh-cand-table td,
-.kh-accordion-table th,
-.kh-accordion-table td {
+.data-table.kh-cand-table thead th,
+.data-table.kh-cand-table tbody td,
+.data-table.kh-accordion-table thead th,
+.data-table.kh-accordion-table tbody td {
   font-variant-numeric: tabular-nums;
   padding: 6px 10px;
   line-height: 1.3;
@@ -925,15 +925,18 @@
   vertical-align: middle;
 }
 
-.kh-cand-table th,
-.kh-accordion-table th {
+.data-table.kh-cand-table thead th,
+.data-table.kh-accordion-table thead th {
   padding: 7px 10px;
   font-size: 0.78rem;
   white-space: nowrap;
 }
 
+.data-table td.kh-nowrap,
+.data-table th.kh-nowrap,
 .kh-nowrap {
-  white-space: nowrap;
+  white-space: nowrap !important;
+  word-break: keep-all !important;
 }
 
 .kh-legend-ramp {

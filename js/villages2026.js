@@ -37,7 +37,7 @@
   let currentRace = 'mayor'; // 'mayor' | 'council'
   let currentEd = 0; // 0 = city-wide (council), 1..totalEds = specific district
   let selectedVillageKey = null; // "行政區|村里"
-  let currentColorMode = 'party_depth';
+  let currentColorMode = 'party';
   const expandedDistricts = new Set();
 
   // Map state
@@ -71,6 +71,23 @@
 
   function colorForParty(code) {
     return PARTY_COLORS[code] || PARTY_COLORS.IND;
+  }
+
+  function getTieredPartyColor(topPartyCode, topSharePct, marginPct) {
+    if (marginPct < 2) {
+      return '#e5e7eb'; // 幾近平手（差距 < 2%）：灰白色
+    }
+    const tiers = {
+      KMT: ['#bfdbfe', '#60a5fa', '#2563eb', '#1e3a8a'],
+      DPP: ['#bbf7d0', '#4ade80', '#16a34a', '#14532d'],
+      TPP: ['#cffafe', '#22d3ee', '#0891b2', '#164e63'],
+      OTHER: ['#cbd5e1', '#94a3b8', '#475569', '#1e293b'],
+    };
+    const pal = tiers[topPartyCode] || tiers.OTHER;
+    if (topSharePct >= 65) return pal[3];
+    if (topSharePct >= 58) return pal[2];
+    if (topSharePct >= 52) return pal[1];
+    return pal[0];
   }
 
   function lerpColor(hexA, hexB, t) {
@@ -443,15 +460,14 @@
       let fill = '#cbd5e1';
       if (currentRace === 'council' && currentEd === 0) {
         if (vIdx) {
-          if (currentColorMode === 'party_depth') {
+          if (currentColorMode === 'party_tier') {
             const shares = [
               ['KMT', vIdx.kmtShare],
               ['DPP', vIdx.dppShare],
               ['IND', vIdx.indShare],
             ].sort((a, b) => b[1] - a[1]);
             const margin = Math.max(0, shares[0][1] - shares[1][1]);
-            const t = 0.20 + 0.80 * Math.min(1, margin / 40);
-            fill = lerpColor('#ffffff', colorForParty(shares[0][0]), t);
+            fill = getTieredPartyColor(shares[0][0], shares[0][1], margin);
           } else if (currentColorMode === 'party') {
             fill = lerpColor('#ffffff', colorForParty(vIdx.topPartyCode), 0.72);
           } else if (currentColorMode === 'turnout') {
@@ -471,15 +487,14 @@
             fill = lerpColor('#f1f5f9', partyHex, (pct - candMin) / (candMax - candMin));
           } else if (currentColorMode === 'turnout') {
             fill = lerpColor('#fef3c7', '#0f766e', (dv.turnout - 48) / 28);
-          } else if (currentColorMode === 'party_depth') {
+          } else if (currentColorMode === 'party_tier') {
             const valid = dv.valid || 1;
             if (currentRace === 'mayor') {
               const ranked = dv.votes
                 .map((n, i) => ({ code: activeData.candidates[i].partyCode, pct: n / valid * 100 }))
                 .sort((a, b) => b.pct - a.pct);
               const margin = ranked.length > 1 ? Math.max(0, ranked[0].pct - ranked[1].pct) : ranked[0].pct;
-              const t = 0.20 + 0.80 * Math.min(1, margin / 40);
-              fill = lerpColor('#ffffff', colorForParty(ranked[0].code), t);
+              fill = getTieredPartyColor(ranked[0].code, ranked[0].pct, margin);
             } else {
               const pSum = {};
               dv.votes.forEach((n, i) => {
@@ -488,8 +503,7 @@
               });
               const ranked = Object.entries(pSum).sort((a, b) => b[1] - a[1]);
               const margin = ranked.length > 1 ? Math.max(0, ranked[0][1] - ranked[1][1]) : ranked[0][1];
-              const t = 0.20 + 0.80 * Math.min(1, margin / 40);
-              fill = lerpColor('#ffffff', colorForParty(ranked[0][0]), t);
+              fill = getTieredPartyColor(ranked[0][0], ranked[0][1], margin);
             }
           } else {
             let topI = 0;
@@ -508,23 +522,26 @@
 
   function updateLegend(activeData, candIdx, candMin, candMax) {
     const el = document.getElementById('legend-text');
-    const depthRampHtml = `
+    const tierRampHtml = `
       <span class="kh-legend-ramp">
-        <span>著色：政黨勝出與得票深度（</span>
+        <span>著色：藍綠得票率層級（</span>
         <span class="kh-legend-swatches" aria-hidden="true">
-          <span style="background:#1d4ed8;"></span>
-          <span style="background:#60a5fa;"></span>
-          <span style="background:#dbeafe;"></span>
-          <span style="background:#dcfce7;"></span>
-          <span style="background:#4ade80;"></span>
-          <span style="background:#15803d;"></span>
+          <span style="background:#1e3a8a;" title="藍 ≥65%"></span>
+          <span style="background:#2563eb;" title="藍 58-65%"></span>
+          <span style="background:#60a5fa;" title="藍 52-58%"></span>
+          <span style="background:#bfdbfe;" title="藍 <52%"></span>
+          <span style="background:#e5e7eb;" title="平手 <2%差"></span>
+          <span style="background:#bbf7d0;" title="綠 <52%"></span>
+          <span style="background:#4ade80;" title="綠 52-58%"></span>
+          <span style="background:#16a34a;" title="綠 58-65%"></span>
+          <span style="background:#14532d;" title="綠 ≥65%"></span>
         </span>
-        <span>深藍 +30% ↔ 激戰 ↔ 深綠 +30%）</span>
+        <span>深藍 ≥65%｜淺藍｜平手灰白(&lt;2%差)｜淺綠｜深綠 ≥65%）</span>
       </span>`;
 
     if (currentRace === 'council' && currentEd === 0) {
-      if (currentColorMode === 'party_depth') {
-        el.innerHTML = depthRampHtml;
+      if (currentColorMode === 'party_tier') {
+        el.innerHTML = tierRampHtml;
       } else if (currentColorMode === 'party') {
         el.innerHTML = '著色：里內議員政黨總得票最高者（<span style="color:#2563eb;font-weight:700;">■ 藍</span> / <span style="color:#16a34a;font-weight:700;">■ 綠</span> / <span style="color:#64748b;font-weight:700;">■ 無黨及其他</span>）';
       } else if (currentColorMode === 'turnout') {
@@ -540,8 +557,8 @@
         el.textContent = `著色：${c.ballotNo}號 ${c.name}（${candMin.toFixed(1)}% → ${candMax.toFixed(1)}%）`;
       } else if (currentColorMode === 'turnout') {
         el.textContent = '著色：各里投票率';
-      } else if (currentColorMode === 'party_depth') {
-        el.innerHTML = depthRampHtml;
+      } else if (currentColorMode === 'party_tier') {
+        el.innerHTML = tierRampHtml;
       } else {
         el.textContent = currentRace === 'mayor'
           ? '著色：各里市長最高票候選人所屬政黨（藍／綠／其他）'
@@ -554,8 +571,8 @@
     colorSelectEl.innerHTML = '';
     if (currentRace === 'council' && currentEd === 0) {
       const opts = [
-        ['party_depth', '政黨勝出與得票深度（藍綠深淺）'],
-        ['party', '里內最大政黨（單色）'],
+        ['party', '里內最大政黨（藍／綠／無）'],
+        ['party_tier', '藍綠得票率層級（分級深淺・平手灰白）'],
         ['turnout', '投票率（%）'],
         ['kmt', '國民黨合計得票率（%）'],
         ['dpp', '民進黨合計得票率（%）'],
@@ -566,14 +583,14 @@
         o.textContent = label;
         colorSelectEl.appendChild(o);
       }
-      if (!['party_depth', 'party', 'turnout', 'kmt', 'dpp'].includes(currentColorMode)) {
-        currentColorMode = 'party_depth';
+      if (!['party', 'party_tier', 'turnout', 'kmt', 'dpp'].includes(currentColorMode)) {
+        currentColorMode = 'party';
       }
       colorSelectEl.value = currentColorMode;
     } else if (activeData) {
       const baseOpts = [
-        ['party_depth', '政黨勝出與得票深度（藍綠深淺）'],
-        ['party', currentRace === 'mayor' ? '該里市長勝出政黨（單色）' : '該里議員最高票政黨（單色）'],
+        ['party', currentRace === 'mayor' ? '該里市長勝出政黨' : '該里議員最高票政黨'],
+        ['party_tier', '藍綠得票率層級（分級深淺・平手灰白）'],
         ['turnout', '投票率（%）'],
       ];
       for (const [val, label] of baseOpts) {
@@ -589,7 +606,7 @@
         colorSelectEl.appendChild(o);
       });
       if (!colorSelectEl.querySelector(`option[value="${currentColorMode}"]`)) {
-        currentColorMode = 'party_depth';
+        currentColorMode = 'party';
       }
       colorSelectEl.value = currentColorMode;
     }
