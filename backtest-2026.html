@@ -26,11 +26,28 @@
       </a>
 
       <nav class="header-nav" aria-label="主導覽">
-        <a class="nav-link" href="index.html#dashboard">選情總覽</a>
-        <a class="nav-link" href="index.html#detail">選區深度分析</a>
-        <a class="nav-link" href="results-2026.html">🗳️ 2026 開票與檢討</a>
-        <a class="nav-link active" href="backtest-2026.html" aria-current="page">🧪 經驗校正回測版</a>
-        <a class="nav-link" href="kaohsiung-2026.html">📍 高雄全區 893 里數據</a>
+        <div class="nav-dropdown">
+          <button type="button" class="nav-link">📊 民調預測 ▾</button>
+          <div class="nav-dropdown-menu">
+            <a class="nav-dropdown-item" href="index.html#dashboard">選情總覽</a>
+            <a class="nav-dropdown-item" href="index.html#detail">選區深度分析</a>
+            <a class="nav-dropdown-item" href="index.html#methodology">方法與算式</a>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <button type="button" class="nav-link active">🗳️ 開票與檢討 ▾</button>
+          <div class="nav-dropdown-menu">
+            <a class="nav-dropdown-item" href="results-2026.html">2026 真實開票與誤差檢討</a>
+            <a class="nav-dropdown-item is-active" href="backtest-2026.html" aria-current="page">v2.0 經驗校正回測版</a>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <button type="button" class="nav-link">📍 村里開票數據 ▾</button>
+          <div class="nav-dropdown-menu">
+            <a class="nav-dropdown-item" href="kaohsiung-2026.html?race=mayor">高雄市・市長選舉（893 里）</a>
+            <a class="nav-dropdown-item" href="kaohsiung-2026.html?race=council">高雄市・議員選舉（15 選區）</a>
+          </div>
+        </div>
       </nav>
     </div>
   </header>

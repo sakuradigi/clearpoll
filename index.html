@@ -75,13 +75,29 @@
       </div>
 
       <!-- Header Navigation -->
-      <nav class="header-nav" id="headerNav">
-        <button class="nav-link active" id="navLinkDashboard">選情總覽</button>
-        <button class="nav-link" id="navLinkDetail">選區深度分析</button>
-        <button class="nav-link" id="navLinkMethodology">方法與算式</button>
-        <a class="nav-link" href="results-2026.html" style="text-decoration: none; color: #1D4ED8; font-weight: 700;">🗳️ 2026 開票與檢討</a>
-        <a class="nav-link" href="backtest-2026.html" style="text-decoration: none; color: #0F766E; font-weight: 700;">🧪 經驗校正回測版</a>
-        <a class="nav-link" href="kaohsiung-2026.html" style="text-decoration: none; color: #0369A1; font-weight: 700;">📍 高雄全區 893 里數據</a>
+      <nav class="header-nav" id="headerNav" aria-label="主導覽">
+        <div class="nav-dropdown">
+          <button type="button" class="nav-link active">📊 民調預測 ▾</button>
+          <div class="nav-dropdown-menu">
+            <button type="button" class="nav-dropdown-item is-active" id="navLinkDashboard">選情總覽</button>
+            <button type="button" class="nav-dropdown-item" id="navLinkDetail">選區深度分析</button>
+            <button type="button" class="nav-dropdown-item" id="navLinkMethodology">方法與算式</button>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <button type="button" class="nav-link">🗳️ 開票與檢討 ▾</button>
+          <div class="nav-dropdown-menu">
+            <a class="nav-dropdown-item" href="results-2026.html">2026 真實開票與誤差檢討</a>
+            <a class="nav-dropdown-item" href="backtest-2026.html">v2.0 經驗校正回測版</a>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <button type="button" class="nav-link">📍 村里開票數據 ▾</button>
+          <div class="nav-dropdown-menu">
+            <a class="nav-dropdown-item" href="kaohsiung-2026.html?race=mayor">高雄市・市長選舉（893 里）</a>
+            <a class="nav-dropdown-item" href="kaohsiung-2026.html?race=council">高雄市・議員選舉（15 選區）</a>
+          </div>
+        </div>
       </nav>
 
       <div class="header-actions">

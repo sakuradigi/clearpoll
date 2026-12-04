@@ -14,14 +14,15 @@
 
   let indexData = null;
   let geoData = null;
+  let mayorData = null;
   const districtCache = new Map();
 
-  let currentEd = 0; // 0 = city-wide, 1..15 = specific electoral district
+  let currentRace = 'mayor'; // 'mayor' | 'council'
+  let currentEd = 0; // 0 = city-wide (council), 1..15 = specific electoral district (council)
   let selectedVillageKey = null; // "行政區|村里"
   let currentColorMode = 'party'; // 'party' | 'turnout' | 'kmt' | 'dpp' | 'cand:<idx>'
 
   // Map projection & pan/zoom state
-  let projBounds = null;
   let fullCityVB = { x: 0, y: 0, w: SVG_W, h: SVG_H };
   let metroCoreVB = { x: 0, y: 0, w: SVG_W, h: SVG_H };
   const edBBoxes = {}; // edNo -> { x, y, w, h }
@@ -32,6 +33,10 @@
   // DOM refs
   const svgEl = document.getElementById('kh-map-svg');
   const tooltipEl = document.getElementById('map-tooltip');
+  const btnRaceMayor = document.getElementById('btn-race-mayor');
+  const btnRaceCouncil = document.getElementById('btn-race-council');
+  const councilViewToggle = document.getElementById('council-view-toggle');
+  const edSelectWrap = document.getElementById('ed-select-wrap');
   const edSelectEl = document.getElementById('ed-select');
   const colorSelectEl = document.getElementById('map-color-select');
   const searchInputEl = document.getElementById('village-search');
@@ -57,6 +62,10 @@
     const g = Math.round(ag + (bg - ag) * clamped);
     const bl = Math.round(ab + (bb - ab) * clamped);
     return `rgb(${r},${g},${bl})`;
+  }
+
+  function colorForParty(code) {
+    return PARTY_COLORS[code] || PARTY_COLORS.IND;
   }
 
   function applyViewBox() {
@@ -112,8 +121,6 @@
       offX + (lon - minLon) * cosLat * scale,
       offY + (maxLat - lat) * scale,
     ];
-
-    projBounds = { minLon, maxLat, cosLat, scale, offX, offY };
 
     const edRawBoxes = {};
     const metroBox = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
@@ -264,11 +271,17 @@
     document.getElementById('btn-zoom-out').addEventListener('click', () => zoomAround(0.5, 0.5, 1.38));
     document.getElementById('btn-zoom-reset').addEventListener('click', () => setTargetViewBox(baseVB));
     document.getElementById('btn-focus-metro').addEventListener('click', () => {
-      if (currentEd !== 0) {
-        switchToMode(0);
+      if (currentRace === 'council' && currentEd !== 0) {
+        switchCouncilEd(0);
       }
       setTargetViewBox(metroCoreVB);
     });
+  }
+
+  function getActiveSingleRaceData() {
+    if (currentRace === 'mayor') return mayorData;
+    if (currentEd > 0 && districtCache.has(currentEd)) return districtCache.get(currentEd);
+    return null;
   }
 
   function showTooltip(key, e) {
@@ -278,17 +291,22 @@
       return;
     }
     const stageRect = svgEl.parentElement.getBoundingClientRect();
-    let html = `<strong>${esc(vIdx.district)} ${esc(vIdx.village)}</strong>（第 ${vIdx.ed} 選區）<br>`;
-    if (currentEd > 0 && districtCache.has(currentEd)) {
-      const dData = districtCache.get(currentEd);
-      const dv = dData.villages.find((x) => `${x.district}|${x.village}` === key);
+    const activeData = getActiveSingleRaceData();
+    let html = `<strong>${esc(vIdx.district)} ${esc(vIdx.village)}</strong>${currentRace === 'council' ? `（第 ${vIdx.ed} 選區）` : ''}<br>`;
+
+    if (activeData) {
+      const dv = activeData.villages.find((x) => `${x.district}|${x.village}` === key);
       if (dv) {
         const valid = dv.valid || 1;
         if (currentColorMode.startsWith('cand:')) {
           const ci = Number(currentColorMode.split(':')[1]);
-          const cand = dData.candidates[ci];
+          const cand = activeData.candidates[ci];
           const pct = (dv.votes[ci] / valid * 100).toFixed(2);
           html += `${esc(cand.name)}：<strong>${fmtNum(dv.votes[ci])} 票（${pct}%）</strong><br>`;
+        } else if (currentRace === 'mayor') {
+          const c3 = activeData.candidates[2]; // 柯志恩
+          const c5 = activeData.candidates[4]; // 賴瑞隆
+          html += `${esc(c5.name)} ${(dv.votes[4] / valid * 100).toFixed(1)}%・${esc(c3.name)} ${(dv.votes[2] / valid * 100).toFixed(1)}%<br>`;
         }
         html += `有效票 ${fmtNum(dv.valid)}｜投票率 ${dv.turnout.toFixed(2)}%`;
       } else {
@@ -298,6 +316,7 @@
       html += `最高票：${esc(vIdx.topCand)}（${vIdx.topCandShare}%）<br>`;
       html += `藍 ${vIdx.kmtShare}%・綠 ${vIdx.dppShare}%｜投票率 ${vIdx.turnout.toFixed(2)}%`;
     }
+
     tooltipEl.innerHTML = html;
     tooltipEl.hidden = false;
     const left = Math.min(stageRect.width - 230, Math.max(8, e.clientX - stageRect.left + 12));
@@ -306,23 +325,19 @@
     tooltipEl.style.top = `${top}px`;
   }
 
-  function colorForParty(code) {
-    return PARTY_COLORS[code] || PARTY_COLORS.IND;
-  }
-
   function updateMapColors() {
-    const dData = currentEd > 0 ? districtCache.get(currentEd) : null;
+    const activeData = getActiveSingleRaceData();
     const dVillageMap = new Map();
     let candIdx = -1;
     let candMin = 0, candMax = 40;
 
-    if (dData) {
-      for (const v of dData.villages) {
+    if (activeData) {
+      for (const v of activeData.villages) {
         dVillageMap.set(`${v.district}|${v.village}`, v);
       }
       if (currentColorMode.startsWith('cand:')) {
         candIdx = Number(currentColorMode.split(':')[1]);
-        const pcts = dData.villages.map((v) => (v.valid > 0 ? v.votes[candIdx] / v.valid * 100 : 0));
+        const pcts = activeData.villages.map((v) => (v.valid > 0 ? v.votes[candIdx] / v.valid * 100 : 0));
         candMin = Math.min(...pcts);
         candMax = Math.max(...pcts, candMin + 1);
       }
@@ -335,15 +350,17 @@
       path.classList.toggle('is-selected', isSelected);
 
       let inScope = true;
-      if (currentEd > 0 && currentEd <= 11) {
-        inScope = edNo === currentEd;
-      } else if (currentEd >= 12 && dData) {
-        inScope = dVillageMap.has(key);
+      if (currentRace === 'council') {
+        if (currentEd > 0 && currentEd <= 11) {
+          inScope = edNo === currentEd;
+        } else if (currentEd >= 12 && activeData) {
+          inScope = dVillageMap.has(key);
+        }
       }
       path.classList.toggle('is-dimmed', !inScope);
 
       let fill = '#cbd5e1';
-      if (currentEd === 0) {
+      if (currentRace === 'council' && currentEd === 0) {
         if (vIdx) {
           if (currentColorMode === 'party') {
             fill = lerpColor('#ffffff', colorForParty(vIdx.topPartyCode), 0.72);
@@ -355,58 +372,59 @@
             fill = lerpColor('#f0fdf4', '#15803d', vIdx.dppShare / 65);
           }
         }
-      } else if (dData && inScope) {
+      } else if (activeData && inScope) {
         const dv = dVillageMap.get(key);
         if (dv) {
           if (candIdx >= 0) {
             const pct = dv.valid > 0 ? (dv.votes[candIdx] / dv.valid * 100) : 0;
-            const partyHex = colorForParty(dData.candidates[candIdx].partyCode);
+            const partyHex = colorForParty(activeData.candidates[candIdx].partyCode);
             fill = lerpColor('#f1f5f9', partyHex, (pct - candMin) / (candMax - candMin));
           } else if (currentColorMode === 'turnout') {
             fill = lerpColor('#fef3c7', '#0f766e', (dv.turnout - 48) / 26);
           } else {
-            // Top candidate party in this village
             let topI = 0;
             for (let i = 1; i < dv.votes.length; i++) {
               if (dv.votes[i] > dv.votes[topI]) topI = i;
             }
-            fill = lerpColor('#ffffff', colorForParty(dData.candidates[topI].partyCode), 0.75);
+            fill = lerpColor('#ffffff', colorForParty(activeData.candidates[topI].partyCode), 0.76);
           }
         }
       }
       path.style.fill = fill;
     }
 
-    updateLegend(dData, candIdx, candMin, candMax);
+    updateLegend(activeData, candIdx, candMin, candMax);
   }
 
-  function updateLegend(dData, candIdx, candMin, candMax) {
+  function updateLegend(activeData, candIdx, candMin, candMax) {
     const el = document.getElementById('legend-text');
-    if (currentEd === 0) {
+    if (currentRace === 'council' && currentEd === 0) {
       if (currentColorMode === 'party') {
-        el.innerHTML = '著色：里內政黨總得票最高者（<span style="color:#2563eb;font-weight:700;">■ 藍</span> / <span style="color:#16a34a;font-weight:700;">■ 綠</span> / <span style="color:#64748b;font-weight:700;">■ 無黨及其他</span>）';
+        el.innerHTML = '著色：里內議員政黨總得票最高者（<span style="color:#2563eb;font-weight:700;">■ 藍</span> / <span style="color:#16a34a;font-weight:700;">■ 綠</span> / <span style="color:#64748b;font-weight:700;">■ 無黨及其他</span>）';
       } else if (currentColorMode === 'turnout') {
         el.textContent = '著色：各里投票率（淺黃 48% → 深青 74%+）';
       } else if (currentColorMode === 'kmt') {
-        el.textContent = '著色：國民黨候選人合計得票率（淺藍 → 深藍 65%+）';
+        el.textContent = '著色：國民黨議員合計得票率（淺藍 → 深藍 65%+）';
       } else {
-        el.textContent = '著色：民進黨候選人合計得票率（淺綠 → 深綠 65%+）';
+        el.textContent = '著色：民進黨議員合計得票率（淺綠 → 深綠 65%+）';
       }
-    } else if (dData) {
+    } else if (activeData) {
       if (candIdx >= 0) {
-        const c = dData.candidates[candIdx];
+        const c = activeData.candidates[candIdx];
         el.textContent = `著色：${c.ballotNo}號 ${c.name}（${candMin.toFixed(1)}% → ${candMax.toFixed(1)}%）`;
       } else if (currentColorMode === 'turnout') {
-        el.textContent = '著色：本選區各里投票率';
+        el.textContent = '著色：各里投票率';
       } else {
-        el.textContent = '著色：各里最高票候選人所屬政黨';
+        el.textContent = currentRace === 'mayor'
+          ? '著色：各里市長最高票候選人所屬政黨（藍 柯志恩 / 綠 賴瑞隆）'
+          : '著色：各里議員最高票候選人所屬政黨';
       }
     }
   }
 
-  function populateColorSelect(dData) {
+  function populateColorSelect(activeData) {
     colorSelectEl.innerHTML = '';
-    if (currentEd === 0) {
+    if (currentRace === 'council' && currentEd === 0) {
       const opts = [
         ['party', '里內最大政黨（藍／綠／無）'],
         ['turnout', '投票率（%）'],
@@ -423,9 +441,9 @@
         currentColorMode = 'party';
       }
       colorSelectEl.value = currentColorMode;
-    } else if (dData) {
+    } else if (activeData) {
       const baseOpts = [
-        ['party', '該里最高票政黨'],
+        ['party', currentRace === 'mayor' ? '該里市長勝出政黨' : '該里議員最高票政黨'],
         ['turnout', '投票率（%）'],
       ];
       for (const [val, label] of baseOpts) {
@@ -434,7 +452,7 @@
         o.textContent = label;
         colorSelectEl.appendChild(o);
       }
-      dData.candidates.forEach((c, idx) => {
+      activeData.candidates.forEach((c, idx) => {
         const o = document.createElement('option');
         o.value = `cand:${idx}`;
         o.textContent = `${c.ballotNo}號 ${c.name}（${c.partyCode}）${c.elected ? ' ★當選' : ''}`;
@@ -447,8 +465,31 @@
     }
   }
 
-  function updateKPIs(dData) {
-    if (currentEd === 0) {
+  function updateKPIs(activeData) {
+    if (currentRace === 'mayor' && mayorData) {
+      const d = mayorData.district;
+      const sorted = [...mayorData.candidates].sort((a, b) => b.votes - a.votes);
+      const top1 = sorted[0];
+      const top2 = sorted[1];
+      document.getElementById('kpi-1-label').textContent = '2026 高雄市長選舉';
+      document.getElementById('kpi-1-value').textContent = `應選 1 席（5 搶 1）`;
+      document.getElementById('kpi-1-sub').textContent = `${top1.name}（${top1.partyCode}）當選・勝差 ${fmtNum(top1.votes - top2.votes)} 票`;
+
+      document.getElementById('kpi-2-label').textContent = '全市選舉人與投票率';
+      document.getElementById('kpi-2-value').textContent = `${d.turnout.toFixed(2)}%`;
+      document.getElementById('kpi-2-sub').textContent = `選舉人 ${fmtNum(d.eligible)}｜有效票 ${fmtNum(d.validVotes)}`;
+
+      document.getElementById('kpi-3-label').textContent = '前兩名得票對比';
+      document.getElementById('kpi-3-value').textContent = `${top1.name} ${top1.voteShare}%`;
+      document.getElementById('kpi-3-sub').textContent = `${fmtNum(top1.votes)} 票 vs ${top2.name} ${fmtNum(top2.votes)} 票（${top2.voteShare}%）`;
+
+      document.getElementById('kpi-4-label').textContent = '村里與投開票所覆蓋';
+      document.getElementById('kpi-4-value').textContent = `${d.villageCount} 里 / ${fmtNum(d.stationCount)} 所`;
+      document.getElementById('kpi-4-sub').textContent = `全高雄市 38 行政區（115/11/26 最新圖資）`;
+      return;
+    }
+
+    if (currentRace === 'council' && currentEd === 0) {
       const cs = indexData.citySummary;
       const ps = cs.partySeats;
       document.getElementById('kpi-1-label').textContent = '全高雄市議員總席次';
@@ -467,24 +508,24 @@
       document.getElementById('kpi-4-label').textContent = '村里與圖資覆蓋範圍';
       document.getElementById('kpi-4-value').textContent = `${fmtNum(cs.villageCount)} 里`;
       document.getElementById('kpi-4-sub').textContent = `38 行政區・11 區域選區＋4 原住民選區（115/11/26 圖資）`;
-    } else if (dData) {
-      const d = dData.district;
+    } else if (activeData) {
+      const d = activeData.district;
       const pSeats = {};
-      dData.candidates.filter((c) => c.elected).forEach((c) => {
+      activeData.candidates.filter((c) => c.elected).forEach((c) => {
         pSeats[c.partyCode] = (pSeats[c.partyCode] || 0) + 1;
       });
       const seatSummary = Object.entries(pSeats).map(([k, v]) => `${k === 'KMT' ? '藍' : k === 'DPP' ? '綠' : '無'} ${v}`).join('・');
       document.getElementById('kpi-1-label').textContent = `${d.name}`;
       document.getElementById('kpi-1-value').textContent = `應選 ${d.seats} 席`;
-      document.getElementById('kpi-1-sub').textContent = `${seatSummary}｜候選人 ${dData.candidates.length} 位`;
+      document.getElementById('kpi-1-sub').textContent = `${seatSummary}｜候選人 ${activeData.candidates.length} 位`;
 
       document.getElementById('kpi-2-label').textContent = '本選區選舉人與投票率';
       document.getElementById('kpi-2-value').textContent = `${d.turnout.toFixed(2)}%`;
       document.getElementById('kpi-2-sub').textContent = `選舉人 ${fmtNum(d.eligible)}｜有效票 ${fmtNum(d.validVotes)}`;
 
-      const sortedCands = [...dData.candidates].sort((a, b) => b.votes - a.votes);
+      const sortedCands = [...activeData.candidates].sort((a, b) => b.votes - a.votes);
       const topC = sortedCands[0];
-      const lastElected = [...dData.candidates].filter((c) => c.elected).sort((a, b) => a.votes - b.votes)[0];
+      const lastElected = [...activeData.candidates].filter((c) => c.elected).sort((a, b) => a.votes - b.votes)[0];
       document.getElementById('kpi-3-label').textContent = '選區最高票／當選門檻';
       document.getElementById('kpi-3-value').textContent = `${topC.name} ${fmtNum(topC.votes)}`;
       document.getElementById('kpi-3-sub').textContent = `得票率 ${topC.voteShare}%｜最低當選 ${lastElected ? `${lastElected.name} ${fmtNum(lastElected.votes)}` : '—'}`;
@@ -502,13 +543,13 @@
     const bodyEl = document.getElementById('detail-body');
     actionWrap.innerHTML = '';
 
-    if (currentEd === 0) {
+    if (currentRace === 'council' && currentEd === 0) {
       if (selectedVillageKey && indexData.villages[selectedVillageKey]) {
         const v = indexData.villages[selectedVillageKey];
-        titleEl.textContent = `${v.district} ${v.village}`;
+        titleEl.textContent = `${v.district} ${v.village}（議員）`;
         subEl.textContent = `屬於第 ${v.ed} 選舉區｜選舉人 ${fmtNum(v.eligible)}・投票率 ${v.turnout.toFixed(2)}%`;
         actionWrap.innerHTML = `<button type="button" id="btn-drill-ed" style="padding:6px 10px;border-radius:6px;border:none;background:#1d4ed8;color:#fff;font-size:0.78rem;font-weight:700;cursor:pointer;">進入第 ${v.ed} 選區明細 →</button>`;
-        document.getElementById('btn-drill-ed').addEventListener('click', () => switchToMode(v.ed, selectedVillageKey));
+        document.getElementById('btn-drill-ed').addEventListener('click', () => switchCouncilEd(v.ed, selectedVillageKey));
 
         bodyEl.innerHTML = `
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;">
@@ -525,13 +566,12 @@
               <strong style="font-size:1.05rem;color:#334155;">${v.indShare}%</strong>
             </div>
           </div>
-          <p style="font-size:0.86rem;margin:0 0 8px;">
-            該里最高票候選人：<strong>${esc(v.topCand)}</strong>（${fmtNum(v.topCandVotes)} 票，${v.topCandShare}%）
+          <p style="font-size:0.86rem;margin:0 0 10px;">
+            該里最高票議員候選人：<strong>${esc(v.topCand)}</strong>（${fmtNum(v.topCandVotes)} 票，${v.topCandShare}%）
           </p>
-          <p style="font-size:0.8rem;color:var(--color-text-secondary);margin:0;">
-            有效票 ${fmtNum(v.valid)} 票。點擊右上角「進入第 ${v.ed} 選區明細」可查看該區全體候選人與各投開票所計票數據。
-          </p>
+          <button type="button" id="btn-cross-mayor" style="padding:6px 10px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;font-size:0.78rem;font-weight:600;cursor:pointer;">🔄 對照看該里「市長」得票 →</button>
         `;
+        document.getElementById('btn-cross-mayor').addEventListener('click', () => switchRace('mayor', selectedVillageKey));
       } else {
         titleEl.textContent = '全高雄市議員選區概況';
         subEl.textContent = '點選左側地圖任意村里查看摘要，或選擇下方任一選區深入分析。';
@@ -550,20 +590,23 @@
           </table>
         `;
         bodyEl.querySelectorAll('.kh-ed-link').forEach((btn) => {
-          btn.addEventListener('click', () => switchToMode(Number(btn.dataset.ed)));
+          btn.addEventListener('click', () => switchCouncilEd(Number(btn.dataset.ed)));
         });
       }
       return;
     }
 
-    const dData = districtCache.get(currentEd);
-    if (!dData) return;
+    const activeData = getActiveSingleRaceData();
+    if (!activeData) return;
 
-    const dv = selectedVillageKey ? dData.villages.find((x) => `${x.district}|${x.village}` === selectedVillageKey) : null;
+    const dv = selectedVillageKey ? activeData.villages.find((x) => `${x.district}|${x.village}` === selectedVillageKey) : null;
     if (dv) {
-      titleEl.textContent = `${dv.district} ${dv.village}`;
+      const raceLabel = currentRace === 'mayor' ? '市長' : '議員';
+      const vIdx = indexData.villages[selectedVillageKey];
+      titleEl.textContent = `${dv.district} ${dv.village}（${raceLabel}）`;
       subEl.textContent = `投開票所 ${dv.stations.length} 所（${dv.stations.join('、')}）｜選舉人 ${fmtNum(dv.eligible)}｜投票率 ${dv.turnout.toFixed(2)}%`;
-      actionWrap.innerHTML = `<button type="button" id="btn-clear-vil" style="padding:5px 9px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;font-size:0.76rem;cursor:pointer;">返回全選區總覽</button>`;
+
+      actionWrap.innerHTML = `<button type="button" id="btn-clear-vil" style="padding:5px 9px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;font-size:0.76rem;cursor:pointer;">返回總表</button>`;
       document.getElementById('btn-clear-vil').addEventListener('click', () => {
         selectedVillageKey = null;
         updateMapColors();
@@ -571,7 +614,7 @@
       });
 
       const valid = dv.valid || 1;
-      const ranked = dData.candidates.map((c, idx) => {
+      const ranked = activeData.candidates.map((c, idx) => {
         const votes = dv.votes[idx];
         const pct = votes / valid * 100;
         const delta = pct - c.voteShare;
@@ -589,7 +632,7 @@
         </tr>
       `).join('');
 
-      const stRows = dData.stations
+      const stRows = activeData.stations
         .filter((s) => `${s.district}|${s.village}` === selectedVillageKey)
         .map((s) => `
           <tr>
@@ -600,6 +643,10 @@
           </tr>
         `).join('');
 
+      const crossBtn = currentRace === 'mayor' && vIdx
+        ? `<button type="button" id="btn-cross-race" style="margin-top:10px;padding:6px 10px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;font-size:0.78rem;font-weight:600;cursor:pointer;">🔄 對照看該里「第 ${vIdx.ed} 選區議員」得票 →</button>`
+        : `<button type="button" id="btn-cross-race" style="margin-top:10px;padding:6px 10px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;font-size:0.78rem;font-weight:600;cursor:pointer;">🔄 對照看該里「市長」得票 →</button>`;
+
       bodyEl.innerHTML = `
         ${dv.splitGroup ? `<div style="padding:8px 10px;background:#fefce8;border:1px solid #fde047;border-radius:6px;font-size:0.78rem;margin-bottom:10px;">📌 ${esc(dv.splitGroup)}</div>` : ''}
         <table class="data-table" style="font-size:0.8rem;">
@@ -608,6 +655,7 @@
           </thead>
           <tbody>${candRows}</tbody>
         </table>
+        ${crossBtn}
         <details style="margin-top:12px;">
           <summary style="cursor:pointer;font-size:0.82rem;font-weight:600;color:#0f766e;">展開所屬投開票所明細（${dv.stations.length} 所）</summary>
           <table class="data-table" style="font-size:0.78rem;margin-top:8px;">
@@ -616,10 +664,18 @@
           </table>
         </details>
       `;
+
+      document.getElementById('btn-cross-race').addEventListener('click', () => {
+        if (currentRace === 'mayor' && vIdx) {
+          switchRace('council', selectedVillageKey, vIdx.ed);
+        } else {
+          switchRace('mayor', selectedVillageKey);
+        }
+      });
     } else {
-      titleEl.textContent = `${dData.district.name} 候選人總表`;
-      subEl.textContent = `應選 ${dData.district.seats} 席｜點選左側地圖任意村里可檢視該里細部得票`;
-      const ranked = [...dData.candidates].sort((a, b) => b.votes - a.votes);
+      titleEl.textContent = currentRace === 'mayor' ? '2026 高雄市長選舉總表' : `${activeData.district.name} 候選人總表`;
+      subEl.textContent = `應選 ${activeData.district.seats} 席｜點選左側地圖任意村里可檢視該里細部得票`;
+      const ranked = [...activeData.candidates].sort((a, b) => b.votes - a.votes);
       const rows = ranked.map((c) => `
         <tr>
           <td>${c.ballotNo}</td>
@@ -642,7 +698,7 @@
     const thead = document.getElementById('main-thead');
     const tbody = document.getElementById('main-tbody');
 
-    if (currentEd === 0) {
+    if (currentRace === 'council' && currentEd === 0) {
       filterAdminEl.hidden = true;
       sortSelectEl.hidden = true;
       thead.innerHTML = `
@@ -670,19 +726,19 @@
         </tr>
       `).join('');
       tbody.querySelectorAll('tr').forEach((tr) => {
-        tr.addEventListener('click', () => switchToMode(Number(tr.dataset.ed)));
+        tr.addEventListener('click', () => switchCouncilEd(Number(tr.dataset.ed)));
       });
       return;
     }
 
-    const dData = districtCache.get(currentEd);
-    if (!dData) return;
+    const activeData = getActiveSingleRaceData();
+    if (!activeData) return;
 
     filterAdminEl.hidden = false;
     sortSelectEl.hidden = false;
 
     const adminFilter = filterAdminEl.value;
-    let rows = dData.villages.filter((v) => adminFilter === 'all' || v.district === adminFilter);
+    let rows = activeData.villages.filter((v) => adminFilter === 'all' || v.district === adminFilter);
     const sortMode = sortSelectEl.value;
     if (sortMode === 'turnout_desc') {
       rows = [...rows].sort((a, b) => b.turnout - a.turnout);
@@ -697,7 +753,7 @@
         <th style="text-align:right;">選舉人</th>
         <th style="text-align:right;">有效票</th>
         <th style="text-align:right;">投票率</th>
-        ${dData.candidates.map((c) => `<th style="text-align:right;white-space:nowrap;">${c.ballotNo}.${esc(c.name)}</th>`).join('')}
+        ${activeData.candidates.map((c) => `<th style="text-align:right;white-space:nowrap;">${c.ballotNo}.${esc(c.name)}</th>`).join('')}
       </tr>
     `;
 
@@ -729,13 +785,8 @@
   function handleMapVillageClick(key) {
     const vIdx = indexData.villages[key];
     if (!vIdx) return;
-    if (currentEd === 0) {
-      selectedVillageKey = key;
-      updateMapColors();
-      renderDetailPanel();
-    } else if (currentEd >= 1 && currentEd <= 11 && vIdx.ed !== currentEd) {
-      // Clicked a village belonging to a neighbor district -> jump cleanly to that district + village!
-      switchToMode(vIdx.ed, key);
+    if (currentRace === 'council' && currentEd >= 1 && currentEd <= 11 && vIdx.ed !== currentEd) {
+      switchCouncilEd(vIdx.ed, key);
     } else {
       selectedVillageKey = key;
       updateMapColors();
@@ -753,7 +804,44 @@
     return data;
   }
 
-  async function switchToMode(edNo, villageKeyToSelect = null) {
+  function populateAdminFilter(adminList) {
+    filterAdminEl.innerHTML = '<option value="all">全部行政區</option>';
+    for (const ad of adminList) {
+      const o = document.createElement('option');
+      o.value = ad;
+      o.textContent = ad;
+      filterAdminEl.appendChild(o);
+    }
+  }
+
+  async function switchRace(race, villageKey = null, edOverride = null) {
+    currentRace = race;
+    selectedVillageKey = villageKey;
+    btnRaceMayor.classList.toggle('is-active', race === 'mayor');
+    btnRaceCouncil.classList.toggle('is-active', race === 'council');
+
+    councilViewToggle.hidden = race !== 'council';
+    edSelectWrap.style.display = race === 'council' ? 'inline-flex' : 'none';
+
+    if (race === 'mayor') {
+      document.getElementById('map-panel-title').textContent = '2026 高雄市長選舉・全 893 里得票地圖';
+      populateAdminFilter(mayorData.district.adminDistricts);
+      populateColorSelect(mayorData);
+      updateKPIs(mayorData);
+      if (!villageKey) {
+        setTargetViewBox(fullCityVB);
+      }
+      updateMapColors();
+      renderDetailPanel();
+      renderMainTable();
+      return;
+    }
+
+    const targetEd = edOverride !== null ? edOverride : currentEd;
+    await switchCouncilEd(targetEd, villageKey);
+  }
+
+  async function switchCouncilEd(edNo, villageKeyToSelect = null) {
     currentEd = edNo;
     selectedVillageKey = villageKeyToSelect;
     edSelectEl.value = String(edNo);
@@ -774,16 +862,7 @@
 
     const dData = await ensureDistrictLoaded(edNo);
     document.getElementById('map-panel-title').textContent = `${dData.district.name} 互動地圖`;
-
-    // Populate admin filter dropdown for this district
-    filterAdminEl.innerHTML = '<option value="all">全部行政區</option>';
-    for (const ad of dData.district.adminDistricts) {
-      const o = document.createElement('option');
-      o.value = ad;
-      o.textContent = ad;
-      filterAdminEl.appendChild(o);
-    }
-
+    populateAdminFilter(dData.district.adminDistricts);
     populateColorSelect(dData);
     updateKPIs(dData);
     setTargetViewBox(edBBoxes[edNo] || fullCityVB);
@@ -817,7 +896,17 @@
         btn.addEventListener('click', () => {
           searchResultsEl.hidden = true;
           searchInputEl.value = '';
-          switchToMode(Number(btn.dataset.ed), btn.dataset.key);
+          const key = btn.dataset.key;
+          const ed = Number(btn.dataset.ed);
+          if (currentRace === 'mayor') {
+            selectedVillageKey = key;
+            setTargetViewBox(edBBoxes[ed] || fullCityVB);
+            updateMapColors();
+            renderDetailPanel();
+            renderMainTable();
+          } else {
+            switchCouncilEd(ed, key);
+          }
         });
       });
     });
@@ -831,8 +920,9 @@
 
   function exportCSV() {
     let lines = [];
-    let filename = 'kaohsiung-2026-summary.csv';
-    if (currentEd === 0) {
+    let filename = 'kaohsiung-2026.csv';
+    if (currentRace === 'council' && currentEd === 0) {
+      filename = 'kaohsiung-council-districts-2026.csv';
       lines.push(['選區', '類型', '涵蓋行政區', '應選席次', '選舉人數', '有效票', '投票率(%)', '最高票當選人', '最高票數'].join(','));
       for (const d of indexData.districts) {
         lines.push([
@@ -841,11 +931,13 @@
         ].join(','));
       }
     } else {
-      const dData = districtCache.get(currentEd);
-      if (!dData) return;
-      filename = `kaohsiung-d${String(currentEd).padStart(2, '0')}-2026.csv`;
-      lines.push(['行政區', '村里', '選舉人數', '投票數', '有效票', '投票率(%)', ...dData.candidates.map((c) => `${c.ballotNo}.${c.name}`)].join(','));
-      for (const v of dData.villages) {
+      const activeData = getActiveSingleRaceData();
+      if (!activeData) return;
+      filename = currentRace === 'mayor'
+        ? 'kaohsiung-mayor-villages-2026.csv'
+        : `kaohsiung-council-d${String(currentEd).padStart(2, '0')}-2026.csv`;
+      lines.push(['行政區', '村里', '選舉人數', '投票數', '有效票', '投票率(%)', ...activeData.candidates.map((c) => `${c.ballotNo}.${c.name}`)].join(','));
+      for (const v of activeData.villages) {
         lines.push([v.district, v.village, v.eligible, v.total, v.valid, v.turnout, ...v.votes].join(','));
       }
     }
@@ -857,14 +949,15 @@
   }
 
   async function init() {
-    const [idxRes, geoRes] = await Promise.all([
+    const [idxRes, geoRes, mayorRes] = await Promise.all([
       fetch('data/kaohsiung-2026-index.json'),
       fetch('data/kaohsiung-villages-2026.geojson'),
+      fetch('data/kaohsiung-mayor-2026.json'),
     ]);
     indexData = await idxRes.json();
     geoData = await geoRes.json();
+    mayorData = await mayorRes.json();
 
-    // Populate district selector
     const regGroup = document.getElementById('ed-opt-regional');
     const indGroup = document.getElementById('ed-opt-indigenous');
     for (const d of indexData.districts) {
@@ -878,9 +971,11 @@
     setupPanZoom();
     setupSearch();
 
-    btnModeCity.addEventListener('click', () => switchToMode(0));
-    btnModeDistrict.addEventListener('click', () => switchToMode(currentEd > 0 ? currentEd : 4));
-    edSelectEl.addEventListener('change', () => switchToMode(Number(edSelectEl.value)));
+    btnRaceMayor.addEventListener('click', () => switchRace('mayor', selectedVillageKey));
+    btnRaceCouncil.addEventListener('click', () => switchRace('council', selectedVillageKey));
+    btnModeCity.addEventListener('click', () => switchCouncilEd(0));
+    btnModeDistrict.addEventListener('click', () => switchCouncilEd(currentEd > 0 ? currentEd : 4));
+    edSelectEl.addEventListener('change', () => switchCouncilEd(Number(edSelectEl.value)));
     colorSelectEl.addEventListener('change', () => {
       currentColorMode = colorSelectEl.value;
       updateMapColors();
@@ -890,9 +985,14 @@
     document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
 
     const params = new URLSearchParams(window.location.search);
-    const initEd = Number(params.get('ed') || 0);
-    const initV = params.get('v') || null;
-    await switchToMode(initEd >= 1 && initEd <= 15 ? initEd : 0, initV);
+    const paramRace = params.get('race');
+    const paramEd = Number(params.get('ed') || 0);
+    const paramV = params.get('v') || null;
+    if (paramRace === 'council' || paramEd > 0) {
+      await switchRace('council', paramV, paramEd >= 1 && paramEd <= 15 ? paramEd : 0);
+    } else {
+      await switchRace('mayor', paramV);
+    }
   }
 
   init().catch((err) => {
