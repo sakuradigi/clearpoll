@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 高雄市議員選舉・全 15 選區 893 里投開票所聚合分析｜透明民調</title>
+  <meta name="description" content="依中選會 2026 年投開票所原始計票明細與國土測繪中心最新村里界圖資，重新聚合高雄市全 15 選區、893 個新制里議員得票數據，支援全市地圖縮放與單一選區深度對照。" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/results2026.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">選</span>
+        <span>台灣選戰民調分析</span>
+      </a>
+      <nav class="nav-links" aria-label="主導覽">
+        <a class="nav-link" href="index.html">民調彙整首頁</a>
+        <a class="nav-link" href="results-2026.html">2026 真實開票結果</a>
+        <a class="nav-link" href="backtest-2026.html">v2.0 經驗校正回測</a>
+        <a class="nav-link is-active" href="kaohsiung-2026.html">📍 高雄全區 893 里數據</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Neutral, rational Hero -->
+    <section class="results-hero" aria-labelledby="hero-title">
+      <span class="hero-tag">📍 2026-11-28 選舉（12/04 公告確認）・全高雄市 15 選區 893 里投開票所聚合</span>
+      <h1 id="hero-title">2026 高雄市議會議員選舉：全區村里得票與地圖分析</h1>
+      <p>
+        直接解析中央選舉委員會 2026 年各投開票所原始計票明細（<code>縣表3-2</code>），依國土測繪中心最新村里界線圖資（<code>115/11/26</code>）重新聚合全高雄市
+        <strong>11 個區域選區（893 里）</strong> 與 <strong>4 個原住民選區</strong>，提供全市縮放地圖、單區聚焦、村里快速檢索與投開票所明細匯出。
+      </p>
+    </section>
+
+    <!-- 4 Neutral, Dynamic KPI Cards -->
+    <section class="kpi-grid" aria-label="選區關鍵指標">
+      <article class="kpi-card">
+        <span class="kpi-label" id="kpi-1-label">目前檢視範圍</span>
+        <strong class="kpi-value" id="kpi-1-value">載入中…</strong>
+        <span class="kpi-sub" id="kpi-1-sub">—</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label" id="kpi-2-label">選舉人與整體投票率</span>
+        <strong class="kpi-value" id="kpi-2-value">—</strong>
+        <span class="kpi-sub" id="kpi-2-sub">—</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label" id="kpi-3-label">最高票當選人</span>
+        <strong class="kpi-value" id="kpi-3-value">—</strong>
+        <span class="kpi-sub" id="kpi-3-sub">—</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label" id="kpi-4-label">村里與投開票所覆蓋</span>
+        <strong class="kpi-value" id="kpi-4-value">—</strong>
+        <span class="kpi-sub" id="kpi-4-sub">—</span>
+      </article>
+    </section>
+
+    <!-- Top Control Bar: City vs District Mode, District Selector, Village Search -->
+    <section class="kh-control-bar" aria-label="檢視模式與查詢控制列">
+      <div class="kh-mode-toggle" role="group" aria-label="地圖視角切換">
+        <button type="button" class="kh-mode-btn is-active" id="btn-mode-city">🗺️ 全市總覽（893 里）</button>
+        <button type="button" class="kh-mode-btn" id="btn-mode-district">📍 單一選區精細檢視</button>
+      </div>
+
+      <label style="display:flex;align-items:center;gap:6px;font-size:0.84rem;font-weight:600;">
+        <span>選區：</span>
+        <select id="ed-select" style="padding:7px 10px;border-radius:6px;border:1px solid #cbd5e1;font-size:0.84rem;max-width:310px;">
+          <option value="0">全高雄市（第 1–11 區域選區總覽）</option>
+          <optgroup label="區域選舉區（第 1–11 選區）" id="ed-opt-regional"></optgroup>
+          <optgroup label="原住民選舉區（第 12–15 選區）" id="ed-opt-indigenous"></optgroup>
+        </select>
+      </label>
+
+      <div class="kh-search-wrap">
+        <input
+          type="search"
+          id="village-search"
+          class="kh-search-input"
+          placeholder="🔍 搜尋行政區或里名（例如：左營 高鐵、鳳山 文山…）"
+          autocomplete="off"
+          aria-label="搜尋行政區或里名"
+        />
+        <div id="village-search-results" class="kh-search-results" hidden></div>
+      </div>
+    </section>
+
+    <!-- Main Workspace: Map + Detail Panel -->
+    <section class="d4-workspace" aria-label="地圖與明細檢視">
+      <!-- Left: Interactive Map -->
+      <div class="d4-panel">
+        <div class="d4-panel-header">
+          <div>
+            <h2 id="map-panel-title" style="margin:0;font-size:1.05rem;">全高雄市 893 里議員得票互動地圖</h2>
+            <p id="map-panel-desc" style="margin:4px 0 0;font-size:0.78rem;color:var(--color-text-secondary);">
+              支援滾輪縮放、左鍵拖曳平移，或點擊右上角快速聚焦市區；點選任一里可檢視得票與進入該選區明細。
+            </p>
+          </div>
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.82rem;font-weight:600;">
+            <span>著色指標：</span>
+            <select id="map-color-select" style="padding:5px 8px;border-radius:6px;border:1px solid #cbd5e1;font-size:0.82rem;"></select>
+          </label>
+        </div>
+
+        <div class="kh-map-stage">
+          <div class="kh-map-toolbar" aria-label="地圖縮放工具">
+            <div class="kh-map-tool-group">
+              <button type="button" class="kh-map-tool-btn" id="btn-zoom-in" title="放大">＋ 放大</button>
+              <button type="button" class="kh-map-tool-btn" id="btn-zoom-out" title="縮小">－ 縮小</button>
+              <button type="button" class="kh-map-tool-btn" id="btn-zoom-reset" title="重置視野">⌖ 重置</button>
+            </div>
+            <div class="kh-map-tool-group">
+              <button type="button" class="kh-map-tool-btn" id="btn-focus-metro" title="聚焦市區核心（鼓山・左營・三民・苓雅・前鎮・鳳山等）">🏙️ 聚焦都會核心</button>
+            </div>
+          </div>
+
+          <svg id="kh-map-svg" class="d4-map-svg" viewBox="0 0 800 720" role="img" aria-label="高雄市村里議員得票地圖"></svg>
+          <div id="map-tooltip" class="d4-map-tooltip" hidden></div>
+        </div>
+
+        <div class="d4-legend-bar" id="map-legend">
+          <span id="legend-text">載入圖資中…</span>
+          <span>資料來源：中選會 2026 投開票所明細・國土測繪中心村里界（115/11/26）</span>
+        </div>
+      </div>
+
+      <!-- Right: Village / District Detail Panel -->
+      <aside class="d4-panel" aria-live="polite">
+        <div class="d4-panel-header">
+          <div>
+            <h2 id="detail-title" style="margin:0;font-size:1.05rem;">全高雄市議員選區概況</h2>
+            <p id="detail-sub" style="margin:4px 0 0;font-size:0.78rem;color:var(--color-text-secondary);">點選左側地圖村里，或從上方選擇特定選區檢視完整候選人與投開票所明細。</p>
+          </div>
+          <div id="detail-action-wrap"></div>
+        </div>
+
+        <div id="detail-body">
+          <p style="font-size:0.86rem;color:var(--color-text-secondary);">載入數據中…</p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Bottom: Full Table View -->
+    <section class="panel" style="margin-top:24px;" aria-labelledby="table-title">
+      <div class="d4-panel-header" style="margin-bottom:12px;">
+        <div>
+          <h2 id="table-title" style="margin:0;font-size:1.1rem;">各選區／各里得票比較表</h2>
+          <p id="table-desc" style="margin:4px 0 0;font-size:0.8rem;color:var(--color-text-secondary);">
+            全市總覽顯示 15 個選區彙整；切換至單一選區後可檢視該區所有村里候選人得票明細並匯出 CSV。
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="filter-admin" style="padding:5px 8px;border-radius:6px;border:1px solid #cbd5e1;font-size:0.82rem;" hidden>
+            <option value="all">全部行政區</option>
+          </select>
+          <select id="sort-select" style="padding:5px 8px;border-radius:6px;border:1px solid #cbd5e1;font-size:0.82rem;" hidden>
+            <option value="default">依行政區與村里排序</option>
+            <option value="turnout_desc">投票率由高到低</option>
+            <option value="valid_desc">有效票由高到低</option>
+          </select>
+          <button type="button" id="btn-export-csv" style="padding:6px 12px;border-radius:6px;border:1px solid #0f766e;background:#0f766e;color:#fff;font-size:0.82rem;font-weight:600;cursor:pointer;">
+            ⬇ 匯出 CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="overflow-x:auto;">
+        <table class="data-table" id="main-table">
+          <thead id="main-thead"></thead>
+          <tbody id="main-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>資料來源：中央選舉委員會 115 年直轄市議員選舉投開票所原始計票明細（<code>縣表3-2</code>，2026-12-04 公告確認）與內政部國土測繪中心村里界圖資（<code>115/11/26</code>）。本頁僅作客觀數據彙整與視覺化展示。</p>
+    </div>
+  </footer>
+
+  <script src="js/kaohsiungAll.js"></script>
+</body>
+</html>
