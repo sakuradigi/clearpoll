@@ -11,6 +11,7 @@
     TSP: '#b45309',
     SDP: '#be185d',
     NP: '#ca8a04',
+    NPSU: '#6366f1',
     IND: '#64748b',
   };
 
@@ -21,6 +22,23 @@
       regionalEds: 6,
       totalEds: 8,
       metroEds: new Set([3, 4, 5, 6]),
+      placeholder: '🔍 搜尋臺北市行政區或里名（例如：大安 新龍、萬華 糖廍…）',
+    },
+    newtaipei: {
+      name: '新北市',
+      prefix: 'newtaipei',
+      regionalEds: 11,
+      totalEds: 13,
+      metroEds: new Set([3, 4, 5, 6, 7]),
+      placeholder: '🔍 搜尋新北市行政區或里名（例如：板橋 新埔、新莊 中原…）',
+    },
+    taichung: {
+      name: '臺中市',
+      prefix: 'taichung',
+      regionalEds: 14,
+      totalEds: 17,
+      metroEds: new Set([6, 7, 8, 9, 10, 11]),
+      placeholder: '🔍 搜尋臺中市行政區或里名（例如：西屯 惠來、北屯 廍子…）',
     },
     kaohsiung: {
       name: '高雄市',
@@ -28,6 +46,7 @@
       regionalEds: 11,
       totalEds: 15,
       metroEds: new Set([4, 6, 7, 8, 9, 10]),
+      placeholder: '🔍 搜尋高雄市行政區或里名（例如：左營 高鐵、鳳山 文山…）',
     },
   };
 
@@ -52,6 +71,8 @@
   const svgEl = document.getElementById('kh-map-svg');
   const tooltipEl = document.getElementById('map-tooltip');
   const btnCityTaipei = document.getElementById('btn-city-taipei');
+  const btnCityNewTaipei = document.getElementById('btn-city-newtaipei');
+  const btnCityTaichung = document.getElementById('btn-city-taichung');
   const btnCityKaohsiung = document.getElementById('btn-city-kaohsiung');
   const btnRaceMayor = document.getElementById('btn-race-mayor');
   const btnRaceCouncil = document.getElementById('btn-race-council');
@@ -1157,10 +1178,10 @@
     currentCity = CITIES[cityKey] ? cityKey : 'kaohsiung';
     const cfg = CITIES[currentCity];
     btnCityTaipei.classList.toggle('is-active', currentCity === 'taipei');
+    btnCityNewTaipei.classList.toggle('is-active', currentCity === 'newtaipei');
+    btnCityTaichung.classList.toggle('is-active', currentCity === 'taichung');
     btnCityKaohsiung.classList.toggle('is-active', currentCity === 'kaohsiung');
-    searchInputEl.placeholder = currentCity === 'taipei'
-      ? '🔍 搜尋臺北市行政區或里名（例如：大安 新龍、萬華 糖廍…）'
-      : '🔍 搜尋高雄市行政區或里名（例如：左營 高鐵、鳳山 文山…）';
+    searchInputEl.placeholder = cfg.placeholder;
 
     expandedDistricts.clear();
     await loadCityBundle(currentCity);
@@ -1336,6 +1357,8 @@
     setupSearch();
 
     btnCityTaipei.addEventListener('click', () => switchCity('taipei', currentRace, 0, null));
+    btnCityNewTaipei.addEventListener('click', () => switchCity('newtaipei', currentRace, 0, null));
+    btnCityTaichung.addEventListener('click', () => switchCity('taichung', currentRace, 0, null));
     btnCityKaohsiung.addEventListener('click', () => switchCity('kaohsiung', currentRace, 0, null));
     btnRaceMayor.addEventListener('click', () => switchRace('mayor', selectedVillageKey));
     btnRaceCouncil.addEventListener('click', () => switchRace('council', selectedVillageKey, 0));
@@ -1349,7 +1372,8 @@
     document.getElementById('btn-export-village-csv').addEventListener('click', exportAllVillagesCSV);
 
     const params = new URLSearchParams(window.location.search);
-    const paramCity = params.get('city') === 'taipei' ? 'taipei' : 'kaohsiung';
+    const reqCity = params.get('city');
+    const paramCity = CITIES[reqCity] ? reqCity : 'kaohsiung';
     const paramEd = Number(params.get('ed') || 0);
     const paramRace = (params.get('race') === 'council' || paramEd > 0) ? 'council' : 'mayor';
     const paramV = params.get('v') || null;

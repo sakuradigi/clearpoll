@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#FFFFFF" />
-  <title>2026 村里開票數據分析（臺北市・高雄市）— ClearPoll 透析民調</title>
-  <meta name="description" content="依中選會 2026 年投開票所原始計票明細與國土測繪中心最新村里界圖資，重新聚合臺北市（456 里）與高雄市（893 里）市長及議員得票數據。" />
+  <title>2026 村里開票數據分析（臺北・新北・臺中・高雄）— ClearPoll 透析民調</title>
+  <meta name="description" content="依中選會 2026 年投開票所原始計票明細與國土測繪中心最新村里界圖資，重新聚合臺北市（456 里）、新北市（1,039 里）、臺中市（625 里）與高雄市（893 里）市長及議員得票數據。" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📍</text></svg>" />
-  <link rel="stylesheet" href="css/style.css?v=20261204e" />
-  <link rel="stylesheet" href="css/results2026.css?v=20261204e" />
+  <link rel="stylesheet" href="css/style.css?v=20261207a" />
+  <link rel="stylesheet" href="css/results2026.css?v=20261207a" />
 </head>
 <body>
   <!-- ===== Header ===== -->
@@ -40,6 +40,8 @@
           <button type="button" class="nav-link active">📍 村里開票數據 ▾</button>
           <div class="nav-dropdown-menu">
             <a class="nav-dropdown-item" href="villages-2026.html?city=taipei">臺北市（市長・議員 456 里）</a>
+            <a class="nav-dropdown-item" href="villages-2026.html?city=newtaipei">新北市（市長・議員 1,039 里）</a>
+            <a class="nav-dropdown-item" href="villages-2026.html?city=taichung">臺中市（市長・議員 625 里）</a>
             <a class="nav-dropdown-item" href="villages-2026.html?city=kaohsiung">高雄市（市長・議員 893 里）</a>
           </div>
         </div>
@@ -84,8 +86,10 @@
     <!-- ===== Top Control Bar: City -> Race -> District -> Village Search ===== -->
     <section class="kh-control-bar" aria-label="城市、選舉類別與查詢控制列">
       <div class="kh-mode-toggle" role="group" aria-label="城市切換">
-        <button type="button" class="kh-mode-btn" id="btn-city-taipei">🏙️ 臺北市</button>
-        <button type="button" class="kh-mode-btn is-active" id="btn-city-kaohsiung">⚓ 高雄市</button>
+        <button type="button" class="kh-mode-btn" id="btn-city-taipei">臺北市</button>
+        <button type="button" class="kh-mode-btn" id="btn-city-newtaipei">新北市</button>
+        <button type="button" class="kh-mode-btn" id="btn-city-taichung">臺中市</button>
+        <button type="button" class="kh-mode-btn is-active" id="btn-city-kaohsiung">高雄市</button>
       </div>
 
       <div class="kh-mode-toggle" role="group" aria-label="選舉類別切換">
@@ -206,6 +210,6 @@
     </div>
   </footer>
 
-  <script src="js/villages2026.js?v=20261204e"></script>
+  <script src="js/villages2026.js?v=20261207a"></script>
 </body>
 </html>
