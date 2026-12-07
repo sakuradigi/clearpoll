@@ -56,6 +56,8 @@
   let currentRace = 'mayor'; // 'mayor' | 'council'
   let currentEd = 0; // 0 = city-wide (council), 1..totalEds = specific district
   let selectedVillageKey = null; // "行政區|村里"
+  let selectedDistrictName = null; // "行政區"
+  let mapLevel = 'village'; // 'district' | 'village'
   let currentColorMode = 'party';
   const expandedDistricts = new Set();
   let summarySort = { key: null, dir: 'desc' };
@@ -67,9 +69,11 @@
   let fullCityVB = { x: 0, y: 0, w: SVG_W, h: SVG_H };
   let metroCoreVB = { x: 0, y: 0, w: SVG_W, h: SVG_H };
   let edBBoxes = {};
+  let adminBBoxes = {};
   let baseVB = { x: 0, y: 0, w: SVG_W, h: SVG_H };
   let viewBox = { x: 0, y: 0, w: SVG_W, h: SVG_H };
   const pathEls = new Map();
+  const distPathEls = new Map();
 
   // DOM refs
   const svgEl = document.getElementById('kh-map-svg');
@@ -89,6 +93,8 @@
   const sortSelectEl = document.getElementById('sort-select');
   const btnMetricVotes = document.getElementById('btn-metric-votes');
   const btnMetricPct = document.getElementById('btn-metric-pct');
+  const btnLevelDistrict = document.getElementById('btn-level-district');
+  const btnLevelVillage = document.getElementById('btn-level-village');
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -143,6 +149,11 @@
     } else {
       u.searchParams.delete('v');
     }
+    if (mapLevel === 'district') {
+      u.searchParams.set('level', 'district');
+    } else {
+      u.searchParams.delete('level');
+    }
     window.history.replaceState({}, '', u.toString());
   }
 
@@ -173,17 +184,19 @@
   async function loadCityBundle(cityKey) {
     if (cityCache.has(cityKey)) return cityCache.get(cityKey);
     const cfg = CITIES[cityKey];
-    const [idxRes, geoRes, mayorRes] = await Promise.all([
+    const [idxRes, geoRes, distGeoRes, mayorRes] = await Promise.all([
       fetch(`data/${cfg.prefix}-2026-index.json`),
       fetch(`data/${cfg.prefix}-villages-2026.geojson`),
+      fetch(`data/${cfg.prefix}-districts-2026.geojson`),
       fetch(`data/${cfg.prefix}-mayor-2026.json`),
     ]);
-    if (!idxRes.ok || !geoRes.ok || !mayorRes.ok) {
+    if (!idxRes.ok || !geoRes.ok || !distGeoRes.ok || !mayorRes.ok) {
       throw new Error(`無法載入 ${cfg.name} 資料`);
     }
     const bundle = {
       indexData: await idxRes.json(),
       geoData: await geoRes.json(),
+      districtGeoData: await distGeoRes.json(),
       mayorData: await mayorRes.json(),
       districtCache: new Map(),
     };
@@ -209,7 +222,9 @@
 
     svgEl.innerHTML = '';
     pathEls.clear();
+    distPathEls.clear();
     edBBoxes = {};
+    adminBBoxes = {};
 
     let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
     for (const feat of geoData.features) {
@@ -240,12 +255,18 @@
       offY + (maxLat - lat) * scale,
     ];
 
+    const vilLayer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    vilLayer.id = 'layer-villages';
+    const distLayer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    distLayer.id = 'layer-districts';
+
     const edRawBoxes = {};
+    const adminRawBoxes = {};
     const metroBox = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
 
     const frag = document.createDocumentFragment();
     for (const feat of geoData.features) {
-      const { district, village, ed, split } = feat.properties;
+      const { district, village, ed } = feat.properties;
       const key = `${district}|${village}`;
       const rings = feat.geometry.type === 'Polygon'
         ? feat.geometry.coordinates
@@ -263,6 +284,15 @@
         }
         dParts.push('M' + pts.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join('L') + 'Z');
       }
+
+      if (!adminRawBoxes[district]) {
+        adminRawBoxes[district] = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+      }
+      const ab = adminRawBoxes[district];
+      ab.minX = Math.min(ab.minX, fMinX);
+      ab.minY = Math.min(ab.minY, fMinY);
+      ab.maxX = Math.max(ab.maxX, fMaxX);
+      ab.maxY = Math.max(ab.maxY, fMaxY);
 
       if (ed > 0) {
         if (!edRawBoxes[ed]) {
@@ -290,7 +320,43 @@
       frag.appendChild(path);
       pathEls.set(key, path);
     }
-    svgEl.appendChild(frag);
+    vilLayer.appendChild(frag);
+
+    const distFrag = document.createDocumentFragment();
+    const labelFrag = document.createDocumentFragment();
+    for (const feat of bundle.districtGeoData.features) {
+      const { district, ed, labelPt } = feat.properties;
+      const rings = feat.geometry.type === 'Polygon'
+        ? feat.geometry.coordinates
+        : feat.geometry.coordinates.flat();
+      const dParts = [];
+      for (const ring of rings) {
+        const pts = ring.map(project);
+        dParts.push('M' + pts.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join('L') + 'Z');
+      }
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', dParts.join(' '));
+      path.setAttribute('class', 'kh-dist-path');
+      path.dataset.district = district;
+      path.dataset.ed = String(ed);
+      distFrag.appendChild(path);
+      distPathEls.set(district, path);
+
+      if (labelPt) {
+        const [lx, ly] = project(labelPt);
+        const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        txt.setAttribute('x', lx.toFixed(1));
+        txt.setAttribute('y', ly.toFixed(1));
+        txt.setAttribute('class', 'kh-dist-label');
+        txt.textContent = district.replace('區', '');
+        labelFrag.appendChild(txt);
+      }
+    }
+    distLayer.appendChild(distFrag);
+    distLayer.appendChild(labelFrag);
+    svgEl.appendChild(vilLayer);
+    svgEl.appendChild(distLayer);
+    applyMapLevelVisibility();
 
     const boxToVB = (b, padRatio = 0.08) => {
       const bw = Math.max(12, b.maxX - b.minX);
@@ -312,6 +378,9 @@
 
     for (const [edStr, b] of Object.entries(edRawBoxes)) {
       edBBoxes[Number(edStr)] = boxToVB(b, 0.08);
+    }
+    for (const [dName, b] of Object.entries(adminRawBoxes)) {
+      adminBBoxes[dName] = boxToVB(b, 0.1);
     }
     metroCoreVB = boxToVB(metroBox, 0.06);
     fullCityVB = { x: 0, y: 0, w: SVG_W, h: SVG_H };
@@ -359,12 +428,21 @@
         tooltipEl.hidden = true;
         return;
       }
-      const target = e.target.closest('.d4-vil-path');
-      if (!target) {
-        tooltipEl.hidden = true;
-        return;
+      if (mapLevel === 'district') {
+        const dTarget = e.target.closest('.kh-dist-path');
+        if (!dTarget) {
+          tooltipEl.hidden = true;
+          return;
+        }
+        showDistrictTooltip(dTarget.dataset.district, e);
+      } else {
+        const target = e.target.closest('.d4-vil-path');
+        if (!target) {
+          tooltipEl.hidden = true;
+          return;
+        }
+        showTooltip(target.dataset.key, e);
       }
-      showTooltip(target.dataset.key, e);
     });
 
     svgEl.addEventListener('pointerup', (e) => {
@@ -372,9 +450,16 @@
       isPanning = false;
       svgEl.classList.remove('is-panning');
       if (movedDist < 5) {
-        const target = document.elementFromPoint(e.clientX, e.clientY)?.closest('.d4-vil-path');
-        if (target) {
-          handleMapVillageClick(target.dataset.key);
+        if (mapLevel === 'district') {
+          const dTarget = document.elementFromPoint(e.clientX, e.clientY)?.closest('.kh-dist-path');
+          if (dTarget) {
+            handleMapDistrictClick(dTarget.dataset.district);
+          }
+        } else {
+          const target = document.elementFromPoint(e.clientX, e.clientY)?.closest('.d4-vil-path');
+          if (target) {
+            handleMapVillageClick(target.dataset.key);
+          }
         }
       }
     });
@@ -402,6 +487,57 @@
       return bundle.districtCache.get(currentEd);
     }
     return null;
+  }
+
+  function applyMapLevelVisibility() {
+    const vilLayer = document.getElementById('layer-villages');
+    const distLayer = document.getElementById('layer-districts');
+    if (vilLayer) vilLayer.style.display = mapLevel === 'village' ? '' : 'none';
+    if (distLayer) distLayer.style.display = mapLevel === 'district' ? '' : 'none';
+    btnLevelDistrict.classList.toggle('is-active', mapLevel === 'district');
+    btnLevelVillage.classList.toggle('is-active', mapLevel === 'village');
+  }
+
+  function showDistrictTooltip(distName, e) {
+    const groups = buildDistrictAggregates();
+    const g = groups.find((x) => x.district === distName);
+    const bundle = cityCache.get(currentCity);
+    const feat = bundle?.districtGeoData?.features.find((f) => f.properties.district === distName);
+    if (!g && !feat) {
+      tooltipEl.hidden = true;
+      return;
+    }
+    const stageRect = svgEl.parentElement.getBoundingClientRect();
+    const edNo = feat?.properties?.ed || 0;
+    let html = `<strong>${esc(distName)}</strong>（${g ? g.villages.length : feat.properties.villageCount} 里${edNo ? `・第 ${edNo} 選區` : ''}）<br>`;
+    const activeData = getActiveSingleRaceData();
+
+    if (!g) {
+      html += '非本選區範圍';
+    } else if (currentRace === 'council' && currentEd === 0) {
+      html += `藍 ${g.kmtShare.toFixed(1)}%・綠 ${g.dppShare.toFixed(1)}%<br>`;
+      html += `有效票 ${fmtNum(g.valid)}｜投票率 ${g.turnout.toFixed(2)}%`;
+    } else if (activeData) {
+      const valid = g.valid || 1;
+      if (currentColorMode.startsWith('cand:')) {
+        const ci = Number(currentColorMode.split(':')[1]);
+        const cand = activeData.candidates[ci];
+        html += `${esc(cand.name)}：<strong>${fmtNum(g.votes[ci])} 票（${(g.votes[ci] / valid * 100).toFixed(2)}%）</strong><br>`;
+      } else {
+        const top2 = activeData.candidates
+          .map((c, i) => ({ name: c.name, pct: g.votes[i] / valid * 100 }))
+          .sort((a, b) => b.pct - a.pct)
+          .slice(0, 2);
+        html += `${esc(top2[0].name)} ${top2[0].pct.toFixed(1)}%・${esc(top2[1].name)} ${top2[1].pct.toFixed(1)}%<br>`;
+      }
+      html += `有效票 ${fmtNum(g.valid)}｜投票率 ${g.turnout.toFixed(2)}%`;
+    }
+    tooltipEl.innerHTML = html;
+    tooltipEl.hidden = false;
+    const left = Math.min(stageRect.width - 240, Math.max(8, e.clientX - stageRect.left + 12));
+    const top = Math.min(stageRect.height - 90, Math.max(8, e.clientY - stageRect.top + 12));
+    tooltipEl.style.left = `${left}px`;
+    tooltipEl.style.top = `${top}px`;
   }
 
   function showTooltip(key, e) {
@@ -463,10 +599,89 @@
       }
       if (currentColorMode.startsWith('cand:')) {
         candIdx = Number(currentColorMode.split(':')[1]);
-        const pcts = activeData.villages.map((v) => (v.valid > 0 ? v.votes[candIdx] / v.valid * 100 : 0));
-        candMin = Math.min(...pcts);
-        candMax = Math.max(...pcts, candMin + 1);
+        if (mapLevel === 'district') {
+          const groups = buildDistrictAggregates();
+          const pcts = groups.map((g) => (g.valid > 0 ? g.votes[candIdx] / g.valid * 100 : 0));
+          candMin = pcts.length ? Math.min(...pcts) : 0;
+          candMax = pcts.length ? Math.max(...pcts, candMin + 1) : 40;
+        } else {
+          const pcts = activeData.villages.map((v) => (v.valid > 0 ? v.votes[candIdx] / v.valid * 100 : 0));
+          candMin = Math.min(...pcts);
+          candMax = Math.max(...pcts, candMin + 1);
+        }
       }
+    }
+
+    if (mapLevel === 'district') {
+      const groups = buildDistrictAggregates();
+      const groupMap = new Map(groups.map((g) => [g.district, g]));
+      for (const [dName, path] of distPathEls.entries()) {
+        const g = groupMap.get(dName);
+        path.classList.toggle('is-selected', dName === selectedDistrictName);
+        const inScope = Boolean(g);
+        path.classList.toggle('is-dimmed', !inScope);
+
+        let fill = '#cbd5e1';
+        if (inScope) {
+          if (currentRace === 'council' && currentEd === 0) {
+            const indShare = Math.max(0, 100 - g.kmtShare - g.dppShare);
+            if (currentColorMode === 'party_tier') {
+              const shares = [
+                ['KMT', g.kmtShare],
+                ['DPP', g.dppShare],
+                ['IND', indShare],
+              ].sort((a, b) => b[1] - a[1]);
+              const margin = Math.max(0, shares[0][1] - shares[1][1]);
+              fill = getTieredPartyColor(shares[0][0], shares[0][1], margin);
+            } else if (currentColorMode === 'turnout') {
+              fill = lerpColor('#fef3c7', '#0f766e', (g.turnout - 48) / 28);
+            } else if (currentColorMode === 'kmt') {
+              fill = lerpColor('#eff6ff', '#1d4ed8', g.kmtShare / 65);
+            } else if (currentColorMode === 'dpp') {
+              fill = lerpColor('#f0fdf4', '#15803d', g.dppShare / 65);
+            } else {
+              const topCode = g.kmtShare >= g.dppShare && g.kmtShare >= indShare
+                ? 'KMT' : (g.dppShare >= indShare ? 'DPP' : 'IND');
+              fill = lerpColor('#ffffff', colorForParty(topCode), 0.72);
+            }
+          } else if (activeData) {
+            const valid = g.valid || 1;
+            if (candIdx >= 0) {
+              const pct = g.votes[candIdx] / valid * 100;
+              const partyHex = colorForParty(activeData.candidates[candIdx].partyCode);
+              fill = lerpColor('#f1f5f9', partyHex, (pct - candMin) / (candMax - candMin));
+            } else if (currentColorMode === 'turnout') {
+              fill = lerpColor('#fef3c7', '#0f766e', (g.turnout - 48) / 28);
+            } else if (currentColorMode === 'party_tier') {
+              if (currentRace === 'mayor') {
+                const ranked = g.votes
+                  .map((n, i) => ({ code: activeData.candidates[i].partyCode, pct: n / valid * 100 }))
+                  .sort((a, b) => b.pct - a.pct);
+                const margin = ranked.length > 1 ? Math.max(0, ranked[0].pct - ranked[1].pct) : ranked[0].pct;
+                fill = getTieredPartyColor(ranked[0].code, ranked[0].pct, margin);
+              } else {
+                const pSum = {};
+                g.votes.forEach((n, i) => {
+                  const pc = activeData.candidates[i].partyCode;
+                  pSum[pc] = (pSum[pc] || 0) + n / valid * 100;
+                });
+                const ranked = Object.entries(pSum).sort((a, b) => b[1] - a[1]);
+                const margin = ranked.length > 1 ? Math.max(0, ranked[0][1] - ranked[1][1]) : ranked[0][1];
+                fill = getTieredPartyColor(ranked[0][0], ranked[0][1], margin);
+              }
+            } else {
+              let topI = 0;
+              for (let i = 1; i < g.votes.length; i++) {
+                if (g.votes[i] > g.votes[topI]) topI = i;
+              }
+              fill = lerpColor('#ffffff', colorForParty(activeData.candidates[topI].partyCode), 0.76);
+            }
+          }
+        }
+        path.style.fill = fill;
+      }
+      updateLegend(activeData, candIdx, candMin, candMax);
+      return;
     }
 
     for (const [key, path] of pathEls.entries()) {
@@ -716,7 +931,156 @@
     }
   }
 
+  function renderSelectedDistrictDrawer() {
+    if (!selectedDistrictName) {
+      selectedDrawerEl.hidden = true;
+      selectedDrawerEl.innerHTML = '';
+      return;
+    }
+    const groups = buildDistrictAggregates();
+    const g = groups.find((x) => x.district === selectedDistrictName);
+    if (!g) {
+      selectedDrawerEl.hidden = true;
+      selectedDrawerEl.innerHTML = '';
+      return;
+    }
+    const bundle = cityCache.get(currentCity);
+    const feat = bundle?.districtGeoData?.features.find((f) => f.properties.district === selectedDistrictName);
+    const edNo = feat?.properties?.ed || 0;
+    const activeData = getActiveSingleRaceData();
+
+    if (currentRace === 'council' && currentEd === 0) {
+      const indShare = Math.max(0, 100 - g.kmtShare - g.dppShare);
+      selectedDrawerEl.hidden = false;
+      selectedDrawerEl.innerHTML = `
+        <div class="kh-selected-drawer-header">
+          <div>
+            <strong style="font-size:1.05rem;">📍 ${esc(g.district)}（${g.villages.length} 里${edNo ? `・第 ${edNo} 選區` : ''}議員彙總）</strong>
+            <div style="font-size:0.8rem;color:#475569;margin-top:3px;">選舉人 ${fmtNum(g.eligible)}・有效票 ${fmtNum(g.valid)}・投票率 ${g.turnout.toFixed(2)}%</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${edNo ? `<button type="button" id="btn-dist-drill" class="kh-btn-primary">進入第 ${edNo} 選區看候選人 →</button>` : ''}
+            <button type="button" id="btn-dist-zoom-vils" class="kh-btn-secondary">🔍 切換看此區各里地圖</button>
+            <button type="button" id="btn-dist-expand" class="kh-btn-secondary">📋 在下方展開此區村里</button>
+            <button type="button" id="btn-dist-mayor" class="kh-btn-secondary">🔄 對照此區市長得票</button>
+            <button type="button" id="btn-dist-close" class="kh-btn-secondary">✕ 關閉</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
+          <div style="padding:10px;background:#eff6ff;border-radius:6px;">
+            <div style="font-size:0.74rem;color:#1e40af;">國民黨議員合計</div>
+            <strong style="font-size:1.05rem;color:#1d4ed8;">${g.kmtShare.toFixed(1)}%</strong>
+          </div>
+          <div style="padding:10px;background:#f0fdf4;border-radius:6px;">
+            <div style="font-size:0.74rem;color:#166534;">民進黨議員合計</div>
+            <strong style="font-size:1.05rem;color:#15803d;">${g.dppShare.toFixed(1)}%</strong>
+          </div>
+          <div style="padding:10px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;">
+            <div style="font-size:0.74rem;color:#475569;">無黨及其他合計</div>
+            <strong style="font-size:1.05rem;color:#334155;">${indShare.toFixed(1)}%</strong>
+          </div>
+        </div>
+      `;
+      if (edNo) {
+        document.getElementById('btn-dist-drill').addEventListener('click', () => switchCouncilEd(edNo, null));
+      }
+      document.getElementById('btn-dist-zoom-vils').addEventListener('click', () => {
+        switchMapLevel('village');
+        if (adminBBoxes[g.district]) setTargetViewBox(adminBBoxes[g.district]);
+      });
+      document.getElementById('btn-dist-expand').addEventListener('click', () => {
+        expandedDistricts.add(g.district);
+        renderAccordionTable();
+        const row = document.querySelector(`tr.kh-dist-row[data-dist="${CSS.escape(g.district)}"]`);
+        if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+      document.getElementById('btn-dist-mayor').addEventListener('click', () => switchRace('mayor', null));
+      document.getElementById('btn-dist-close').addEventListener('click', () => {
+        selectedDistrictName = null;
+        updateMapColors();
+        renderSelectedDistrictDrawer();
+      });
+      return;
+    }
+
+    if (!activeData) return;
+    const valid = g.valid || 1;
+    const ranked = activeData.candidates.map((c, idx) => {
+      const votes = g.votes[idx];
+      const pct = votes / valid * 100;
+      const delta = pct - c.voteShare;
+      return { c, votes, pct, delta };
+    }).sort((a, b) => b.votes - a.votes);
+
+    const candRows = ranked.map(({ c, votes, pct, delta }) => `
+      <tr>
+        <td>${c.ballotNo}</td>
+        <td><strong>${esc(c.name)}</strong>${c.elected ? ' ★' : ''}</td>
+        <td><span class="kh-ed-badge" style="background:${colorForParty(c.partyCode)}18;color:${colorForParty(c.partyCode)};">${esc(c.partyCode)}</span></td>
+        <td style="text-align:right;font-weight:700;">${fmtNum(votes)}</td>
+        <td style="text-align:right;">${pct.toFixed(2)}%</td>
+        <td style="text-align:right;" class="${delta >= 0 ? 'd4-delta-pos' : 'd4-delta-neg'}">${delta >= 0 ? '+' : ''}${delta.toFixed(2)}%</td>
+      </tr>
+    `).join('');
+
+    const raceLabel = currentRace === 'mayor' ? '市長選舉' : '議員選舉';
+    const crossLabel = currentRace === 'mayor' && edNo
+      ? `🔄 對照此區「第 ${edNo} 選區議員」`
+      : '🔄 對照此區「市長選舉」';
+
+    selectedDrawerEl.hidden = false;
+    selectedDrawerEl.innerHTML = `
+      <div class="kh-selected-drawer-header">
+        <div>
+          <strong style="font-size:1.05rem;">📍 ${esc(g.district)}（${g.villages.length} 里・${raceLabel}全區彙總）</strong>
+          <div style="font-size:0.8rem;color:#475569;margin-top:3px;">選舉人 ${fmtNum(g.eligible)}・有效票 ${fmtNum(g.valid)}・投票率 ${g.turnout.toFixed(2)}%</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btn-dist-zoom-vils" class="kh-btn-primary">🔍 切換看此區各里地圖</button>
+          <button type="button" id="btn-dist-expand" class="kh-btn-secondary">📋 在下方展開此區村里</button>
+          <button type="button" id="btn-dist-cross" class="kh-btn-secondary">${crossLabel}</button>
+          <button type="button" id="btn-dist-close" class="kh-btn-secondary">✕ 關閉</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table kh-cand-table" style="font-size:0.82rem;background:#fff;">
+          <thead>
+            <tr><th>號</th><th>候選人</th><th>政黨</th><th style="text-align:right;">得票數</th><th style="text-align:right;">得票率</th><th style="text-align:right;">較總均值差</th></tr>
+          </thead>
+          <tbody>${candRows}</tbody>
+        </table>
+      </div>
+    `;
+
+    document.getElementById('btn-dist-zoom-vils').addEventListener('click', () => {
+      switchMapLevel('village');
+      if (adminBBoxes[g.district]) setTargetViewBox(adminBBoxes[g.district]);
+    });
+    document.getElementById('btn-dist-expand').addEventListener('click', () => {
+      expandedDistricts.add(g.district);
+      renderAccordionTable();
+      const row = document.querySelector(`tr.kh-dist-row[data-dist="${CSS.escape(g.district)}"]`);
+      if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    document.getElementById('btn-dist-cross').addEventListener('click', () => {
+      if (currentRace === 'mayor' && edNo) {
+        switchRace('council', null, edNo);
+      } else {
+        switchRace('mayor', null);
+      }
+    });
+    document.getElementById('btn-dist-close').addEventListener('click', () => {
+      selectedDistrictName = null;
+      updateMapColors();
+      renderSelectedDistrictDrawer();
+    });
+  }
+
   function renderSelectedVillageDrawer() {
+    if (mapLevel === 'district') {
+      renderSelectedDistrictDrawer();
+      return;
+    }
     if (!selectedVillageKey) {
       selectedDrawerEl.hidden = true;
       selectedDrawerEl.innerHTML = '';
@@ -1213,6 +1577,33 @@
     });
   }
 
+  function switchMapLevel(level) {
+    mapLevel = level === 'district' ? 'district' : 'village';
+    applyMapLevelVisibility();
+    syncUrl();
+    updateMapColors();
+    renderSelectedVillageDrawer();
+  }
+
+  function handleMapDistrictClick(distName) {
+    const bundle = cityCache.get(currentCity);
+    const cfg = CITIES[currentCity];
+    const feat = bundle?.districtGeoData?.features.find((f) => f.properties.district === distName);
+    const edNo = feat?.properties?.ed || 0;
+    const groups = buildDistrictAggregates();
+    const inScope = groups.some((g) => g.district === distName);
+
+    if (currentRace === 'council' && currentEd >= 1 && currentEd <= cfg.regionalEds && !inScope && edNo > 0) {
+      selectedDistrictName = distName;
+      switchCouncilEd(edNo, null);
+      return;
+    }
+    selectedDistrictName = distName;
+    syncUrl();
+    updateMapColors();
+    renderSelectedDistrictDrawer();
+  }
+
   function handleMapVillageClick(key) {
     const bundle = cityCache.get(currentCity);
     const cfg = CITIES[currentCity];
@@ -1489,6 +1880,8 @@
       btnMetricVotes.classList.remove('is-active');
       renderAccordionTable();
     });
+    btnLevelDistrict.addEventListener('click', () => switchMapLevel('district'));
+    btnLevelVillage.addEventListener('click', () => switchMapLevel('village'));
     document.getElementById('btn-export-district-csv').addEventListener('click', exportDistrictCSV);
     document.getElementById('btn-export-village-csv').addEventListener('click', exportAllVillagesCSV);
 
@@ -1498,6 +1891,9 @@
     const paramEd = Number(params.get('ed') || 0);
     const paramRace = (params.get('race') === 'council' || paramEd > 0) ? 'council' : 'mayor';
     const paramV = params.get('v') || null;
+    if (params.get('level') === 'district') {
+      mapLevel = 'district';
+    }
     await switchCity(paramCity, paramRace, paramEd, paramV);
   }
 
