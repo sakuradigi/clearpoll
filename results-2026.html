@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/style.css?v=20261130d">
-  <link rel="stylesheet" href="css/results2026.css?v=20261130d">
+  <link rel="stylesheet" href="css/style.css?v=20261207b">
+  <link rel="stylesheet" href="css/results2026.css?v=20261207b">
 </head>
 <body>
   <!-- ===== Header ===== -->
@@ -69,11 +69,121 @@
 
     <!-- ===== Quick Anchor Navigation ===== -->
     <nav class="results-anchor-nav" aria-label="頁面章節快速跳轉">
+      <a class="results-anchor-link" href="#executivePostmortem">🧭 總檢討與改進方向</a>
       <a class="results-anchor-link" href="#allRacesSection">📋 22 縣市完整開票表</a>
       <a class="results-anchor-link" href="#sixMetrosPostmortem">🔍 六都預測誤差檢討</a>
       <a class="results-anchor-link" href="#pollsterAccuracySection">📊 六都封關民調機構準度</a>
       <a class="results-anchor-link" href="#modelCalibrationSection">⚙️ 各縣市模型校正建議</a>
     </nav>
+
+    <!-- ===== Executive Post-Mortem & Future Reliability Framework ===== -->
+    <section class="results-section" id="executivePostmortem" style="margin-bottom: var(--space-xl);" aria-labelledby="exec-pm-title">
+      <div class="section-header" style="margin-bottom: 14px;">
+        <div>
+          <h2 class="section-title" id="exec-pm-title"><span class="icon">🧭</span> 2026 總檢討與未來改進方向：為何部分縣市無法精準預測？</h2>
+          <p class="section-subtitle">以公開民調的「時效斷層」、「封關量體」與「機構覆蓋密度」為客觀檢驗標準，說明本次失準成因並訂定未來分級與停測機制</p>
+        </div>
+      </div>
+
+      <p style="font-size: 0.92rem; line-height: 1.7; color: var(--color-text-primary); margin: 0 0 14px;">
+        回顧 2026 封關模型表現，在公開民調密集更新的<strong>臺北市、新北市、高雄市</strong>，模型預測誤差皆能收斂在合理範圍；但在<strong>臺中市、新竹縣市、雲林縣</strong>等縣市則出現明顯落差。盤點專案實際收錄的 22 縣市原始民調清冊後，失準主因並非單純模型參數問題，而是<strong>客觀公開民調數據的「時效斷層」與「有效量體不足」</strong>——例如臺中市封關前最後 9 天（11/09 後）完全零民調，雲林縣更自 09/08 起斷層達 71 天，迫使模型僅能仰賴過時或單一來源的數據進行推估。
+      </p>
+
+      <div class="table-wrap" style="overflow-x:auto; margin-bottom: 16px;">
+        <table class="data-table kh-cand-table">
+          <thead>
+            <tr>
+              <th>縣市／組別</th>
+              <th style="text-align:right;">總民調份數</th>
+              <th style="text-align:right;">11 月封關前份數</th>
+              <th style="text-align:right;">最後民調日（距封關 11/18）</th>
+              <th style="text-align:right;">涵蓋機構數</th>
+              <th>客觀數據品質與誤差成因</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="kh-nowrap"><strong>臺北市（精準組）</strong></td>
+              <td style="text-align:right;">23</td>
+              <td style="text-align:right;"><strong>10</strong></td>
+              <td style="text-align:right;">11/17（斷層 1 天）</td>
+              <td style="text-align:right;">10 家</td>
+              <td>高密度、多機構交叉驗證，無時效斷層</td>
+            </tr>
+            <tr>
+              <td class="kh-nowrap"><strong>新北市（精準組）</strong></td>
+              <td style="text-align:right;">24</td>
+              <td style="text-align:right;"><strong>6</strong></td>
+              <td style="text-align:right;">11/17（斷層 1 天）</td>
+              <td style="text-align:right;">15 家</td>
+              <td>高密度、機構最多元，能有效抵銷單一機構偏誤</td>
+            </tr>
+            <tr>
+              <td class="kh-nowrap"><strong>高雄市（精準組）</strong></td>
+              <td style="text-align:right;">15</td>
+              <td style="text-align:right;"><strong>4</strong></td>
+              <td style="text-align:right;">11/17（斷層 1 天）</td>
+              <td style="text-align:right;">9 家</td>
+              <td>封關前持續有獨立機構更新，趨勢捕捉完整</td>
+            </tr>
+            <tr style="background:#fffbeb;">
+              <td class="kh-nowrap"><strong>臺中市（失準組）</strong></td>
+              <td style="text-align:right;">14</td>
+              <td style="text-align:right;">3</td>
+              <td style="text-align:right;color:#b45309;font-weight:700;">11/09（斷層 9 天）</td>
+              <td style="text-align:right;">10 家</td>
+              <td>總量不少但<strong>封關前 9 天完全真空</strong>，未能捕捉選前最終擺盪</td>
+            </tr>
+            <tr style="background:#fffbeb;">
+              <td class="kh-nowrap"><strong>新竹市／縣（誤差偏大）</strong></td>
+              <td style="text-align:right;">8 / 9</td>
+              <td style="text-align:right;">3 / 3</td>
+              <td style="text-align:right;">11/16、11/15</td>
+              <td style="text-align:right;">7 / 5 家</td>
+              <td>總量與封關量體不到雙北一半，少數機構偏誤直接放大</td>
+            </tr>
+            <tr style="background:#fef2f2;">
+              <td class="kh-nowrap"><strong>雲林縣（失準組）</strong></td>
+              <td style="text-align:right;">3</td>
+              <td style="text-align:right;color:#b91c1c;font-weight:700;">0</td>
+              <td style="text-align:right;color:#b91c1c;font-weight:700;">09/08（斷層 71 天）</td>
+              <td style="text-align:right;">3 家</td>
+              <td>投票前逾兩個月完全零民調，模型被迫沿用九月舊數據</td>
+            </tr>
+            <tr style="background:#fef2f2;">
+              <td class="kh-nowrap"><strong>彰／嘉／苗／投／屏／連</strong></td>
+              <td style="text-align:right;">2–6</td>
+              <td style="text-align:right;color:#b91c1c;font-weight:700;">0</td>
+              <td style="text-align:right;color:#b91c1c;font-weight:700;">08/15～10/21</td>
+              <td style="text-align:right;">2–6 家</td>
+              <td>封關月全面真空，缺乏可做統計推估之基礎樣本</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="font-size: 0.96rem; margin: 0 0 10px;">未來預測改進承諾：導入「A / B / C 三級信度與停測門檻」</h3>
+      <p style="font-size: 0.86rem; color: var(--color-text-secondary); margin: 0 0 12px; line-height: 1.6;">
+        為讓讀者明確掌握每一項預測的資料依據與可信邊界，未來選戰分析將採事前公開之客觀硬門檻進行分級，避免因資料匱乏而產出「假精確」數字：
+      </p>
+      <div class="postmortem-grade-grid">
+        <article class="postmortem-grade-card is-grade-a">
+          <div class="postmortem-grade-title">🟢 A 級：高信度預測</div>
+          <p class="postmortem-grade-cond">條件：封關前 14 天 ≥ 4 份、獨立機構 ≥ 3 家、斷層 ≤ 5 天</p>
+          <p class="postmortem-grade-desc">正常輸出完整得票率推估與蒙地卡羅勝率區間。</p>
+        </article>
+        <article class="postmortem-grade-card is-grade-b">
+          <div class="postmortem-grade-title">🟡 B 級：低信度（強制加註警語但書）</div>
+          <p class="postmortem-grade-cond">條件：封關前 14 天 2–3 份，或封關前斷層 &gt; 7 天</p>
+          <p class="postmortem-grade-desc">保留模型計算結果，但於卡片與頂部掛上顯眼警語，明示「量體偏薄／時效斷層，誤差可能逾 ±5%」。</p>
+        </article>
+        <article class="postmortem-grade-card is-grade-c">
+          <div class="postmortem-grade-title">⚪ C 級：資料不足（暫停勝負預測）</div>
+          <p class="postmortem-grade-cond">條件：封關前 30 天 &lt; 2 份，或封關月 0 份公開民調</p>
+          <p class="postmortem-grade-desc">停止硬算勝率與得票百分比，直接標示「民調不足・暫停預測」，僅保留歷史公開民調清單供查閱。</p>
+        </article>
+      </div>
+    </section>
 
     <!-- ===== National KPI Summary ===== -->
     <section class="results-kpi-grid" id="kpiSummaryGrid" aria-label="全國開票總覽指標">

@@ -58,6 +58,9 @@
   let selectedVillageKey = null; // "行政區|村里"
   let currentColorMode = 'party';
   const expandedDistricts = new Set();
+  let summarySort = { key: null, dir: 'desc' };
+  let accordionSort = { key: null, dir: 'desc' };
+  let subtableSort = { key: null, dir: 'desc' };
 
   // Map state
   let fullCityVB = { x: 0, y: 0, w: SVG_W, h: SVG_H };
@@ -856,6 +859,30 @@
     });
   }
 
+  function sortTh(label, sortKey, currentSort, alignRight = true, extraStyle = '') {
+    const isActive = currentSort.key === sortKey;
+    const icon = isActive ? (currentSort.dir === 'desc' ? '▼' : '▲') : '⇅';
+    return `<th class="kh-sort-th kh-nowrap" style="${extraStyle}"><button type="button" class="kh-sort-btn ${alignRight ? '' : 'is-left'} ${isActive ? 'is-active' : ''}" data-sort-key="${esc(sortKey)}"><span>${label}</span><span class="kh-sort-icon" aria-hidden="true">${icon}</span></button></th>`;
+  }
+
+  function cycleSort(sortObj, key) {
+    if (sortObj.key !== key) {
+      sortObj.key = key;
+      sortObj.dir = 'desc';
+    } else if (sortObj.dir === 'desc') {
+      sortObj.dir = 'asc';
+    } else {
+      sortObj.key = null;
+      sortObj.dir = 'desc';
+    }
+  }
+
+  function sortItems(items, sortObj, getter) {
+    if (!sortObj.key) return items;
+    const factor = sortObj.dir === 'desc' ? -1 : 1;
+    return [...items].sort((a, b) => (getter(a, sortObj.key) - getter(b, sortObj.key)) * factor);
+  }
+
   function renderSummaryTable() {
     const bundle = cityCache.get(currentCity);
     const cfg = CITIES[currentCity];
@@ -866,20 +893,21 @@
 
     if (currentRace === 'council' && currentEd === 0) {
       titleEl.textContent = `2026 ${cfg.name}議員各選區總覽表（共 ${cfg.totalEds} 選區）`;
-      descEl.textContent = '點擊任一選區列可切入該選區之候選人總得票與行政區村里明細。';
+      descEl.textContent = '點擊任一選區列可切入該選區之候選人總得票與行政區村里明細；點擊欄位標題箭頭可依數字排序。';
       thead.innerHTML = `
         <tr>
-          <th>選區</th>
+          ${sortTh('選區', 'edNo', summarySort, false)}
           <th>類型</th>
           <th>涵蓋行政區</th>
-          <th style="text-align:right;">應選</th>
-          <th style="text-align:right;">選舉人數</th>
-          <th style="text-align:right;">有效票</th>
-          <th style="text-align:right;">投票率</th>
+          ${sortTh('應選', 'seats', summarySort)}
+          ${sortTh('選舉人數', 'eligible', summarySort)}
+          ${sortTh('有效票', 'validVotes', summarySort)}
+          ${sortTh('投票率', 'turnout', summarySort)}
           <th>最高票當選人</th>
         </tr>
       `;
-      tbody.innerHTML = bundle.indexData.districts.map((d) => `
+      const sortedDists = sortItems(bundle.indexData.districts, summarySort, (d, k) => d[k] ?? 0);
+      tbody.innerHTML = sortedDists.map((d) => `
         <tr style="cursor:pointer;" data-ed="${d.edNo}">
           <td class="kh-nowrap"><strong>第 ${d.edNo} 選舉區</strong></td>
           <td class="kh-nowrap">${esc(d.type)}</td>
@@ -891,6 +919,12 @@
           <td class="kh-nowrap">${esc(d.topCandidate.name)}（${fmtNum(d.topCandidate.votes)} / ${d.topCandidate.voteShare}%）</td>
         </tr>
       `).join('');
+      thead.querySelectorAll('.kh-sort-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          cycleSort(summarySort, btn.dataset.sortKey);
+          renderSummaryTable();
+        });
+      });
       tbody.querySelectorAll('tr').forEach((tr) => {
         tr.addEventListener('click', () => switchCouncilEd(Number(tr.dataset.ed)));
       });
@@ -903,18 +937,19 @@
     titleEl.textContent = currentRace === 'mayor'
       ? `2026 ${cfg.name}長選舉・候選人總得票表`
       : `2026 ${cfg.name} ${activeData.district.name}・候選人總得票表`;
-    descEl.textContent = `有效票共 ${fmtNum(activeData.district.validVotes)} 票・投票率 ${activeData.district.turnout.toFixed(2)}%`;
+    descEl.textContent = `有效票共 ${fmtNum(activeData.district.validVotes)} 票・投票率 ${activeData.district.turnout.toFixed(2)}%（點擊欄位箭頭可切換排序）`;
 
-    const ranked = [...activeData.candidates].sort((a, b) => b.votes - a.votes);
-    const maxVotes = ranked[0]?.votes || 1;
+    const baseRanked = [...activeData.candidates].sort((a, b) => b.votes - a.votes);
+    const maxVotes = baseRanked[0]?.votes || 1;
+    const ranked = sortItems(baseRanked, summarySort, (c, k) => c[k] ?? 0);
 
     thead.innerHTML = `
       <tr>
-        <th style="width:60px;">號次</th>
+        ${sortTh('號次', 'ballotNo', summarySort, false, 'width:76px;')}
         <th>候選人（★當選）</th>
         <th>政黨</th>
-        <th style="text-align:right;">總得票數</th>
-        <th style="text-align:right;">得票率</th>
+        ${sortTh('總得票數', 'votes', summarySort)}
+        ${sortTh('得票率', 'voteShare', summarySort)}
         <th style="min-width:140px;">得票佔比</th>
       </tr>
     `;
@@ -936,6 +971,12 @@
         </tr>
       `;
     }).join('');
+    thead.querySelectorAll('.kh-sort-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        cycleSort(summarySort, btn.dataset.sortKey);
+        renderSummaryTable();
+      });
+    });
   }
 
   function buildDistrictAggregates() {
@@ -999,6 +1040,23 @@
     }));
   }
 
+  function getAccordionSortVal(g, key) {
+    if (key === 'villagesCount') return g.villages.length;
+    if (key.startsWith('cand:')) {
+      const ci = Number(key.split(':')[1]);
+      return g.votes ? (g.votes[ci] || 0) : 0;
+    }
+    return g[key] ?? 0;
+  }
+
+  function getSubtableSortVal(v, key) {
+    if (key.startsWith('cand:')) {
+      const ci = Number(key.split(':')[1]);
+      return v.votes ? (v.votes[ci] || 0) : 0;
+    }
+    return v[key] ?? 0;
+  }
+
   function renderAccordionTable() {
     const thead = document.getElementById('accordion-thead');
     const tbody = document.getElementById('accordion-tbody');
@@ -1006,10 +1064,14 @@
 
     let groups = buildDistrictAggregates();
     const sortMode = sortSelectEl.value;
-    if (sortMode === 'turnout_desc') {
-      groups = [...groups].sort((a, b) => b.turnout - a.turnout);
-    } else if (sortMode === 'valid_desc') {
-      groups = [...groups].sort((a, b) => b.valid - a.valid);
+    if (!accordionSort.key) {
+      if (sortMode === 'turnout_desc') {
+        groups = [...groups].sort((a, b) => b.turnout - a.turnout);
+      } else if (sortMode === 'valid_desc') {
+        groups = [...groups].sort((a, b) => b.valid - a.valid);
+      }
+    } else {
+      groups = sortItems(groups, accordionSort, getAccordionSortVal);
     }
 
     const isCouncilCityWide = currentRace === 'council' && currentEd === 0;
@@ -1022,12 +1084,12 @@
         <tr>
           <th style="width:120px;">村里明細</th>
           <th>行政區</th>
-          <th style="text-align:right;">里數</th>
-          <th style="text-align:right;">選舉人</th>
-          <th style="text-align:right;">有效票</th>
-          <th style="text-align:right;">投票率</th>
-          <th style="text-align:right;">國民黨合計</th>
-          <th style="text-align:right;">民進黨合計</th>
+          ${sortTh('里數', 'villagesCount', accordionSort)}
+          ${sortTh('選舉人', 'eligible', accordionSort)}
+          ${sortTh('有效票', 'valid', accordionSort)}
+          ${sortTh('投票率', 'turnout', accordionSort)}
+          ${sortTh('國民黨合計', 'kmtShare', accordionSort)}
+          ${sortTh('民進黨合計', 'dppShare', accordionSort)}
         </tr>
       `;
     } else {
@@ -1035,11 +1097,11 @@
         <tr>
           <th style="width:120px;">村里明細</th>
           <th>行政區</th>
-          <th style="text-align:right;">里數</th>
-          <th style="text-align:right;">選舉人</th>
-          <th style="text-align:right;">有效票</th>
-          <th style="text-align:right;">投票率</th>
-          ${topCands.map((c) => `<th style="text-align:right;white-space:nowrap;">${c.ballotNo}.${esc(c.name)}</th>`).join('')}
+          ${sortTh('里數', 'villagesCount', accordionSort)}
+          ${sortTh('選舉人', 'eligible', accordionSort)}
+          ${sortTh('有效票', 'valid', accordionSort)}
+          ${sortTh('投票率', 'turnout', accordionSort)}
+          ${topCands.map((c) => sortTh(`${c.ballotNo}.${esc(c.name)}`, `cand:${c.idx}`, accordionSort)).join('')}
         </tr>
       `;
     }
@@ -1070,7 +1132,8 @@
       `);
 
       if (isOpen) {
-        const subRows = g.villages.map((v) => {
+        const sortedVils = sortItems(g.villages, subtableSort, getSubtableSortVal);
+        const subRows = sortedVils.map((v) => {
           const vkey = `${v.district}|${v.village}`;
           const vv = v.valid || 1;
           const isSel = vkey === selectedVillageKey;
@@ -1100,14 +1163,14 @@
         }).join('');
 
         const subHead = isCouncilCityWide
-          ? `<tr><th>村里</th><th style="text-align:right;">選區</th><th style="text-align:right;">選舉人</th><th style="text-align:right;">有效票</th><th style="text-align:right;">投票率</th><th style="text-align:right;">藍合計</th><th style="text-align:right;">綠合計</th><th>最高票</th></tr>`
-          : `<tr><th>村里</th><th style="text-align:right;">選舉人</th><th style="text-align:right;">有效票</th><th style="text-align:right;">投票率</th>${topCands.map((c) => `<th style="text-align:right;">${c.ballotNo}.${esc(c.name)}</th>`).join('')}</tr>`;
+          ? `<tr><th>村里</th>${sortTh('選區', 'ed', subtableSort)}${sortTh('選舉人', 'eligible', subtableSort)}${sortTh('有效票', 'valid', subtableSort)}${sortTh('投票率', 'turnout', subtableSort)}${sortTh('藍合計', 'kmtShare', subtableSort)}${sortTh('綠合計', 'dppShare', subtableSort)}<th>最高票</th></tr>`
+          : `<tr><th>村里</th>${sortTh('選舉人', 'eligible', subtableSort)}${sortTh('有效票', 'valid', subtableSort)}${sortTh('投票率', 'turnout', subtableSort)}${topCands.map((c) => sortTh(`${c.ballotNo}.${esc(c.name)}`, `cand:${c.idx}`, subtableSort)).join('')}</tr>`;
 
         htmlParts.push(`
           <tr class="kh-subtable-row">
             <td colspan="${colSpan}">
               <div class="kh-subtable-wrap">
-                <table class="data-table kh-cand-table" style="font-size:0.8rem;background:#fff;">
+                <table class="data-table kh-cand-table kh-sub-table" style="font-size:0.8rem;background:#fff;">
                   <thead>${subHead}</thead>
                   <tbody>${subRows}</tbody>
                 </table>
@@ -1119,6 +1182,28 @@
     }
 
     tbody.innerHTML = htmlParts.join('');
+
+    thead.querySelectorAll('.kh-sort-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        cycleSort(accordionSort, btn.dataset.sortKey);
+        if (accordionSort.key === 'turnout' && accordionSort.dir === 'desc') {
+          sortSelectEl.value = 'turnout_desc';
+        } else if (accordionSort.key === 'valid' && accordionSort.dir === 'desc') {
+          sortSelectEl.value = 'valid_desc';
+        } else {
+          sortSelectEl.value = 'default';
+        }
+        renderAccordionTable();
+      });
+    });
+
+    tbody.querySelectorAll('.kh-sub-table thead .kh-sort-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        cycleSort(subtableSort, btn.dataset.sortKey);
+        renderAccordionTable();
+      });
+    });
 
     tbody.querySelectorAll('.kh-dist-row').forEach((tr) => {
       tr.addEventListener('click', () => {
@@ -1184,6 +1269,9 @@
     searchInputEl.placeholder = cfg.placeholder;
 
     expandedDistricts.clear();
+    summarySort = { key: null, dir: 'desc' };
+    accordionSort = { key: null, dir: 'desc' };
+    subtableSort = { key: null, dir: 'desc' };
     await loadCityBundle(currentCity);
     populateDistrictSelect();
     renderCityMapGeometry();
@@ -1195,6 +1283,9 @@
   async function switchRace(race, villageKey = null, edOverride = null) {
     currentRace = race === 'council' ? 'council' : 'mayor';
     selectedVillageKey = villageKey;
+    summarySort = { key: null, dir: 'desc' };
+    accordionSort = { key: null, dir: 'desc' };
+    subtableSort = { key: null, dir: 'desc' };
     btnRaceMayor.classList.toggle('is-active', currentRace === 'mayor');
     btnRaceCouncil.classList.toggle('is-active', currentRace === 'council');
 
@@ -1367,7 +1458,10 @@
       currentColorMode = colorSelectEl.value;
       updateMapColors();
     });
-    sortSelectEl.addEventListener('change', renderAccordionTable);
+    sortSelectEl.addEventListener('change', () => {
+      accordionSort = { key: null, dir: 'desc' };
+      renderAccordionTable();
+    });
     document.getElementById('btn-export-district-csv').addEventListener('click', exportDistrictCSV);
     document.getElementById('btn-export-village-csv').addEventListener('click', exportAllVillagesCSV);
 
