@@ -865,18 +865,15 @@
   function sortTh(label, sortKey, currentSort, alignRight = true, extraStyle = '') {
     const isActive = currentSort.key === sortKey;
     const icon = isActive ? (currentSort.dir === 'desc' ? '▼' : '▲') : '⇅';
-    return `<th class="kh-sort-th kh-nowrap" style="${extraStyle}"><button type="button" class="kh-sort-btn ${alignRight ? '' : 'is-left'} ${isActive ? 'is-active' : ''}" data-sort-key="${esc(sortKey)}"><span>${label}</span><span class="kh-sort-icon" aria-hidden="true">${icon}</span></button></th>`;
+    return `<th class="kh-sort-th kh-nowrap" data-sort-key="${esc(sortKey)}" style="${extraStyle}"><button type="button" class="kh-sort-btn ${alignRight ? '' : 'is-left'} ${isActive ? 'is-active' : ''}" data-sort-key="${esc(sortKey)}"><span>${label}</span><span class="kh-sort-icon" aria-hidden="true">${icon}</span></button></th>`;
   }
 
   function cycleSort(sortObj, key) {
     if (sortObj.key !== key) {
       sortObj.key = key;
       sortObj.dir = 'desc';
-    } else if (sortObj.dir === 'desc') {
-      sortObj.dir = 'asc';
     } else {
-      sortObj.key = null;
-      sortObj.dir = 'desc';
+      sortObj.dir = sortObj.dir === 'desc' ? 'asc' : 'desc';
     }
   }
 
@@ -922,12 +919,6 @@
           <td class="kh-nowrap">${esc(d.topCandidate.name)}（${fmtNum(d.topCandidate.votes)} / ${d.topCandidate.voteShare}%）</td>
         </tr>
       `).join('');
-      thead.querySelectorAll('.kh-sort-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          cycleSort(summarySort, btn.dataset.sortKey);
-          renderSummaryTable();
-        });
-      });
       tbody.querySelectorAll('tr').forEach((tr) => {
         tr.addEventListener('click', () => switchCouncilEd(Number(tr.dataset.ed)));
       });
@@ -974,12 +965,6 @@
         </tr>
       `;
     }).join('');
-    thead.querySelectorAll('.kh-sort-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        cycleSort(summarySort, btn.dataset.sortKey);
-        renderSummaryTable();
-      });
-    });
   }
 
   function buildDistrictAggregates() {
@@ -1205,28 +1190,6 @@
     }
 
     tbody.innerHTML = htmlParts.join('');
-
-    thead.querySelectorAll('.kh-sort-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        cycleSort(accordionSort, btn.dataset.sortKey);
-        if (accordionSort.key === 'turnout' && accordionSort.dir === 'desc') {
-          sortSelectEl.value = 'turnout_desc';
-        } else if (accordionSort.key === 'valid' && accordionSort.dir === 'desc') {
-          sortSelectEl.value = 'valid_desc';
-        } else {
-          sortSelectEl.value = 'default';
-        }
-        renderAccordionTable();
-      });
-    });
-
-    tbody.querySelectorAll('.kh-sub-table thead .kh-sort-btn').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        cycleSort(subtableSort, btn.dataset.sortKey);
-        renderAccordionTable();
-      });
-    });
 
     tbody.querySelectorAll('.kh-dist-row').forEach((tr) => {
       tr.addEventListener('click', () => {
@@ -1483,6 +1446,35 @@
     });
     sortSelectEl.addEventListener('change', () => {
       accordionSort = { key: null, dir: 'desc' };
+      renderAccordionTable();
+    });
+
+    document.getElementById('summary-thead').addEventListener('click', (e) => {
+      const target = e.target.closest('[data-sort-key]');
+      if (!target) return;
+      cycleSort(summarySort, target.dataset.sortKey);
+      renderSummaryTable();
+    });
+
+    document.getElementById('accordion-thead').addEventListener('click', (e) => {
+      const target = e.target.closest('[data-sort-key]');
+      if (!target) return;
+      cycleSort(accordionSort, target.dataset.sortKey);
+      if (accordionSort.key === 'turnout' && accordionSort.dir === 'desc') {
+        sortSelectEl.value = 'turnout_desc';
+      } else if (accordionSort.key === 'valid' && accordionSort.dir === 'desc') {
+        sortSelectEl.value = 'valid_desc';
+      } else {
+        sortSelectEl.value = 'custom';
+      }
+      renderAccordionTable();
+    });
+
+    document.getElementById('accordion-tbody').addEventListener('click', (e) => {
+      const subTarget = e.target.closest('.kh-sub-table thead [data-sort-key]');
+      if (!subTarget) return;
+      e.stopPropagation();
+      cycleSort(subtableSort, subTarget.dataset.sortKey);
       renderAccordionTable();
     });
     btnMetricVotes.addEventListener('click', () => {
