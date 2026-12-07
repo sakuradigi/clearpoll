@@ -159,6 +159,9 @@
 
   function applyViewBox() {
     svgEl.setAttribute('viewBox', `${viewBox.x.toFixed(2)} ${viewBox.y.toFixed(2)} ${viewBox.w.toFixed(2)} ${viewBox.h.toFixed(2)}`);
+    const zoomRatio = viewBox.w / SVG_W;
+    svgEl.style.setProperty('--kh-label-size', `${(8.5 * zoomRatio).toFixed(2)}px`);
+    svgEl.style.setProperty('--kh-label-stroke', `${(2.2 * zoomRatio).toFixed(2)}px`);
   }
 
   function setTargetViewBox(vb) {
