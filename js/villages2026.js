@@ -61,6 +61,7 @@
   let summarySort = { key: null, dir: 'desc' };
   let accordionSort = { key: null, dir: 'desc' };
   let subtableSort = { key: null, dir: 'desc' };
+  let candSortMetric = 'votes'; // 'votes' | 'pct'
 
   // Map state
   let fullCityVB = { x: 0, y: 0, w: SVG_W, h: SVG_H };
@@ -86,6 +87,8 @@
   const searchResultsEl = document.getElementById('village-search-results');
   const selectedDrawerEl = document.getElementById('selected-village-card');
   const sortSelectEl = document.getElementById('sort-select');
+  const btnMetricVotes = document.getElementById('btn-metric-votes');
+  const btnMetricPct = document.getElementById('btn-metric-pct');
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -1044,7 +1047,11 @@
     if (key === 'villagesCount') return g.villages.length;
     if (key.startsWith('cand:')) {
       const ci = Number(key.split(':')[1]);
-      return g.votes ? (g.votes[ci] || 0) : 0;
+      const votes = g.votes ? (g.votes[ci] || 0) : 0;
+      if (candSortMetric === 'pct') {
+        return g.valid > 0 ? (votes / g.valid * 100) : 0;
+      }
+      return votes;
     }
     return g[key] ?? 0;
   }
@@ -1052,7 +1059,11 @@
   function getSubtableSortVal(v, key) {
     if (key.startsWith('cand:')) {
       const ci = Number(key.split(':')[1]);
-      return v.votes ? (v.votes[ci] || 0) : 0;
+      const votes = v.votes ? (v.votes[ci] || 0) : 0;
+      if (candSortMetric === 'pct') {
+        return v.valid > 0 ? (votes / v.valid * 100) : 0;
+      }
+      return votes;
     }
     return v[key] ?? 0;
   }
@@ -1101,7 +1112,7 @@
           ${sortTh('選舉人', 'eligible', accordionSort)}
           ${sortTh('有效票', 'valid', accordionSort)}
           ${sortTh('投票率', 'turnout', accordionSort)}
-          ${topCands.map((c) => sortTh(`${c.ballotNo}.${esc(c.name)}`, `cand:${c.idx}`, accordionSort)).join('')}
+          ${topCands.map((c) => sortTh(`${c.ballotNo}.${esc(c.name)}${candSortMetric === 'pct' ? '(%)' : ''}`, `cand:${c.idx}`, accordionSort)).join('')}
         </tr>
       `;
     }
@@ -1127,7 +1138,13 @@
           ${isCouncilCityWide
             ? `<td class="kh-nowrap" style="text-align:right;color:#1d4ed8;font-weight:600;">${g.kmtShare.toFixed(1)}%</td>
                <td class="kh-nowrap" style="text-align:right;color:#15803d;font-weight:600;">${g.dppShare.toFixed(1)}%</td>`
-            : topCands.map((c) => `<td class="kh-nowrap" style="text-align:right;font-size:0.79rem;">${fmtNum(g.votes[c.idx])} <span style="color:#64748b;">(${(g.votes[c.idx] / valid * 100).toFixed(1)}%)</span></td>`).join('')}
+            : topCands.map((c) => {
+                const n = g.votes[c.idx];
+                const pct = (n / valid * 100).toFixed(1);
+                return candSortMetric === 'pct'
+                  ? `<td class="kh-nowrap" style="text-align:right;font-size:0.79rem;"><strong>${pct}%</strong> <span style="color:#64748b;">(${fmtNum(n)})</span></td>`
+                  : `<td class="kh-nowrap" style="text-align:right;font-size:0.79rem;">${fmtNum(n)} <span style="color:#64748b;">(${pct}%)</span></td>`;
+              }).join('')}
         </tr>
       `);
 
@@ -1157,14 +1174,20 @@
               <td class="kh-nowrap" style="text-align:right;">${fmtNum(v.eligible)}</td>
               <td class="kh-nowrap" style="text-align:right;">${fmtNum(v.valid)}</td>
               <td class="kh-nowrap" style="text-align:right;">${v.turnout.toFixed(2)}%</td>
-              ${topCands.map((c) => `<td class="kh-nowrap" style="text-align:right;">${fmtNum(v.votes[c.idx])} <span style="color:#64748b;">(${(v.votes[c.idx] / vv * 100).toFixed(1)}%)</span></td>`).join('')}
+              ${topCands.map((c) => {
+                const n = v.votes[c.idx];
+                const pct = (n / vv * 100).toFixed(1);
+                return candSortMetric === 'pct'
+                  ? `<td class="kh-nowrap" style="text-align:right;"><strong>${pct}%</strong> <span style="color:#64748b;">(${fmtNum(n)})</span></td>`
+                  : `<td class="kh-nowrap" style="text-align:right;">${fmtNum(n)} <span style="color:#64748b;">(${pct}%)</span></td>`;
+              }).join('')}
             </tr>
           `;
         }).join('');
 
         const subHead = isCouncilCityWide
           ? `<tr><th>村里</th>${sortTh('選區', 'ed', subtableSort)}${sortTh('選舉人', 'eligible', subtableSort)}${sortTh('有效票', 'valid', subtableSort)}${sortTh('投票率', 'turnout', subtableSort)}${sortTh('藍合計', 'kmtShare', subtableSort)}${sortTh('綠合計', 'dppShare', subtableSort)}<th>最高票</th></tr>`
-          : `<tr><th>村里</th>${sortTh('選舉人', 'eligible', subtableSort)}${sortTh('有效票', 'valid', subtableSort)}${sortTh('投票率', 'turnout', subtableSort)}${topCands.map((c) => sortTh(`${c.ballotNo}.${esc(c.name)}`, `cand:${c.idx}`, subtableSort)).join('')}</tr>`;
+          : `<tr><th>村里</th>${sortTh('選舉人', 'eligible', subtableSort)}${sortTh('有效票', 'valid', subtableSort)}${sortTh('投票率', 'turnout', subtableSort)}${topCands.map((c) => sortTh(`${c.ballotNo}.${esc(c.name)}${candSortMetric === 'pct' ? '(%)' : ''}`, `cand:${c.idx}`, subtableSort)).join('')}</tr>`;
 
         htmlParts.push(`
           <tr class="kh-subtable-row">
@@ -1460,6 +1483,18 @@
     });
     sortSelectEl.addEventListener('change', () => {
       accordionSort = { key: null, dir: 'desc' };
+      renderAccordionTable();
+    });
+    btnMetricVotes.addEventListener('click', () => {
+      candSortMetric = 'votes';
+      btnMetricVotes.classList.add('is-active');
+      btnMetricPct.classList.remove('is-active');
+      renderAccordionTable();
+    });
+    btnMetricPct.addEventListener('click', () => {
+      candSortMetric = 'pct';
+      btnMetricPct.classList.add('is-active');
+      btnMetricVotes.classList.remove('is-active');
       renderAccordionTable();
     });
     document.getElementById('btn-export-district-csv').addEventListener('click', exportDistrictCSV);
