@@ -32,6 +32,14 @@
       metroEds: new Set([3, 4, 5, 6, 7]),
       placeholder: '🔍 搜尋新北市行政區或里名（例如：板橋 新埔、新莊 中原…）',
     },
+    taoyuan: {
+      name: '桃園市',
+      prefix: 'taoyuan',
+      regionalEds: 12,
+      totalEds: 14,
+      metroEds: new Set([1, 2, 3, 7, 8]),
+      placeholder: '🔍 搜尋桃園市行政區或里名（例如：桃園 藝文、中壢 青埔…）',
+    },
     taichung: {
       name: '臺中市',
       prefix: 'taichung',
@@ -39,6 +47,14 @@
       totalEds: 17,
       metroEds: new Set([6, 7, 8, 9, 10, 11]),
       placeholder: '🔍 搜尋臺中市行政區或里名（例如：西屯 惠來、北屯 廍子…）',
+    },
+    tainan: {
+      name: '臺南市',
+      prefix: 'tainan',
+      regionalEds: 11,
+      totalEds: 13,
+      metroEds: new Set([6, 7, 8, 9, 10]),
+      placeholder: '🔍 搜尋臺南市行政區或里名（例如：永康 東橋、東區 崇學…）',
     },
     kaohsiung: {
       name: '高雄市',
@@ -80,7 +96,9 @@
   const tooltipEl = document.getElementById('map-tooltip');
   const btnCityTaipei = document.getElementById('btn-city-taipei');
   const btnCityNewTaipei = document.getElementById('btn-city-newtaipei');
+  const btnCityTaoyuan = document.getElementById('btn-city-taoyuan');
   const btnCityTaichung = document.getElementById('btn-city-taichung');
+  const btnCityTainan = document.getElementById('btn-city-tainan');
   const btnCityKaohsiung = document.getElementById('btn-city-kaohsiung');
   const btnRaceMayor = document.getElementById('btn-race-mayor');
   const btnRaceCouncil = document.getElementById('btn-race-council');
@@ -1644,7 +1662,9 @@
     const cfg = CITIES[currentCity];
     btnCityTaipei.classList.toggle('is-active', currentCity === 'taipei');
     btnCityNewTaipei.classList.toggle('is-active', currentCity === 'newtaipei');
+    btnCityTaoyuan.classList.toggle('is-active', currentCity === 'taoyuan');
     btnCityTaichung.classList.toggle('is-active', currentCity === 'taichung');
+    btnCityTainan.classList.toggle('is-active', currentCity === 'tainan');
     btnCityKaohsiung.classList.toggle('is-active', currentCity === 'kaohsiung');
     searchInputEl.placeholder = cfg.placeholder;
 
@@ -1829,7 +1849,9 @@
 
     btnCityTaipei.addEventListener('click', () => switchCity('taipei', currentRace, 0, null));
     btnCityNewTaipei.addEventListener('click', () => switchCity('newtaipei', currentRace, 0, null));
+    btnCityTaoyuan.addEventListener('click', () => switchCity('taoyuan', currentRace, 0, null));
     btnCityTaichung.addEventListener('click', () => switchCity('taichung', currentRace, 0, null));
+    btnCityTainan.addEventListener('click', () => switchCity('tainan', currentRace, 0, null));
     btnCityKaohsiung.addEventListener('click', () => switchCity('kaohsiung', currentRace, 0, null));
     btnRaceMayor.addEventListener('click', () => switchRace('mayor', selectedVillageKey));
     btnRaceCouncil.addEventListener('click', () => switchRace('council', selectedVillageKey, 0));
