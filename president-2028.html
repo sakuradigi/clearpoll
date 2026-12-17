@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>2028 總統大選預測與選後民調觀察 — ClearPoll 透析民調</title>
+  <meta name="description" content="彙整 2026 九合一選後最新跨黨派政治人物聲望與政黨形象民調（TVBS 12/16、美麗島 12/04），客觀呈現 2028 總統大選潛在人選分層與模型觀察框架。" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔮</text></svg>" />
+  <link rel="stylesheet" href="css/style.css?v=20261217a" />
+  <link rel="stylesheet" href="css/results2026.css?v=20261217a" />
+</head>
+<body>
+  <!-- ===== Header ===== -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a href="index.html" class="site-logo" style="text-decoration: none; color: inherit;">
+        <div class="logo-icon">📊</div>
+        <span>ClearPoll</span>
+        <span class="logo-sub">透析民調</span>
+      </a>
+
+      <nav class="header-nav" aria-label="主導覽">
+        <div class="nav-dropdown">
+          <button type="button" class="nav-link active">📊 民調預測 ▾</button>
+          <div class="nav-dropdown-menu">
+            <a class="nav-dropdown-item" href="index.html#dashboard">選情總覽</a>
+            <a class="nav-dropdown-item" href="index.html#detail">選區深度分析</a>
+            <a class="nav-dropdown-item" href="index.html#methodology">方法與算式</a>
+            <a class="nav-dropdown-item is-active" href="president-2028.html" aria-current="page">🔮 2028 總統大選預測</a>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <button type="button" class="nav-link">🗳️ 開票與檢討 ▾</button>
+          <div class="nav-dropdown-menu">
+            <a class="nav-dropdown-item" href="results-2026.html">2026 真實開票與誤差檢討</a>
+            <a class="nav-dropdown-item" href="backtest-2026.html">v2.0 經驗校正回測版</a>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <button type="button" class="nav-link">📍 村里開票數據 ▾</button>
+          <div class="nav-dropdown-menu">
+            <a class="nav-dropdown-item" href="villages-2026.html?city=taipei">臺北市（市長・議員 456 里）</a>
+            <a class="nav-dropdown-item" href="villages-2026.html?city=newtaipei">新北市（市長・議員 1,039 里）</a>
+            <a class="nav-dropdown-item" href="villages-2026.html?city=taoyuan">桃園市（市長・議員 529 里）</a>
+            <a class="nav-dropdown-item" href="villages-2026.html?city=taichung">臺中市（市長・議員 625 里）</a>
+            <a class="nav-dropdown-item" href="villages-2026.html?city=tainan">臺南市（市長・議員 650 里）</a>
+            <a class="nav-dropdown-item" href="villages-2026.html?city=kaohsiung">高雄市（市長・議員 893 里）</a>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container" style="padding-top: var(--space-xl); padding-bottom: var(--space-3xl);">
+    <!-- ===== Hero ===== -->
+    <section class="results-hero" style="background: linear-gradient(135deg, #0F172A 0%, #1E293B 55%, #0F766E 100%);" aria-labelledby="hero-title">
+      <div class="results-hero-badge">🔮 2028 總統大選追蹤・2026-12 選後首波民調綜整</div>
+      <h1 id="hero-title">2028 總統大選預測與選後民調觀察</h1>
+      <p class="results-hero-desc">
+        彙整 2026 九合一選後各大公開民調機構發布之跨黨派政治人物聲望與政黨形象數據，依 ClearPoll 三級信度機制建立早期觀察基準，待 2027 年一對一對比式民調啟動後，即時接入 CDPSM 勝率推估模型。
+      </p>
+    </section>
+
+    <!-- ===== Reliability Grade Banner ===== -->
+    <section class="p28-grade-banner" id="grade-banner" aria-label="模型信度分級說明">
+      <div>
+        <span class="p28-grade-badge" id="grade-label">載入信度狀態中…</span>
+        <p id="grade-desc" style="margin: 8px 0 0; font-size: 0.86rem; color: #334155; line-height: 1.6;">—</p>
+      </div>
+    </section>
+
+    <!-- ===== 4 Neutral KPI Cards ===== -->
+    <section class="results-kpi-grid" aria-label="2028 早期觀察指標">
+      <article class="results-kpi-card">
+        <div class="results-kpi-label">目前模型信度分級</div>
+        <div class="results-kpi-value" id="kpi-grade">⚪ C 級</div>
+        <div class="results-kpi-sub">尚無正式一對一對比民調，暫停勝率百分比推估</div>
+      </article>
+      <article class="results-kpi-card">
+        <div class="results-kpi-label">已收錄選後民調</div>
+        <div class="results-kpi-value" id="kpi-sources">2 份</div>
+        <div class="results-kpi-sub" id="kpi-sources-sub">TVBS（12/16）・美麗島（12/04）</div>
+      </article>
+      <article class="results-kpi-card">
+        <div class="results-kpi-label">政黨形象領先指標</div>
+        <div class="results-kpi-value" id="kpi-party">民進黨 40%</div>
+        <div class="results-kpi-sub" id="kpi-party-sub">TVBS 滿意度 40%｜美麗島喜好度 46.9%</div>
+      </article>
+      <article class="results-kpi-card">
+        <div class="results-kpi-label">近期提名關鍵節點</div>
+        <div class="results-kpi-value">2027 年 3 月</div>
+        <div class="results-kpi-sub">藍營黨團要求黨中央於 2027/03 中前規劃提名機制</div>
+      </article>
+    </section>
+
+    <!-- ===== Section 1: Tier Grouping ===== -->
+    <section class="results-section" style="margin-bottom: var(--space-xl);" aria-labelledby="tier-section-title">
+      <div class="section-header" style="margin-bottom: 14px;">
+        <div>
+          <h2 class="section-title" id="tier-section-title"><span class="icon">🏛️</span> 2028 潛在人選：公開民調表現與政壇角色分層</h2>
+          <p class="section-subtitle">嚴格依據 TVBS 2026-12-16 聲望調查區間與現階段政壇角色定位分組，不預設立場或編造主觀勝率</p>
+        </div>
+      </div>
+      <div id="tier-groups-container">載入分層資料中…</div>
+    </section>
+
+    <!-- ===== Section 2: Full 13-Politician Table ===== -->
+    <section class="results-section" style="margin-bottom: var(--space-xl);" aria-labelledby="table-section-title">
+      <div class="d4-panel-header" style="margin-bottom: 12px;">
+        <div>
+          <h2 class="section-title" id="table-section-title" style="margin:0;"><span class="icon">📋</span> 2026 年 12 月跨黨派政治人物聲望總表（TVBS 12/16）</h2>
+          <p class="section-subtitle" style="margin:4px 0 0;">有效樣本 1,006 人（±3.1%）；點擊欄位箭頭可切換排序</p>
+        </div>
+        <div class="kh-mode-toggle" id="party-filter-group" role="group" aria-label="政黨篩選">
+          <button type="button" class="kh-mode-btn is-active" data-party="ALL">全部（13）</button>
+          <button type="button" class="kh-mode-btn" data-party="KMT">國民黨</button>
+          <button type="button" class="kh-mode-btn" data-party="DPP">民進黨</button>
+          <button type="button" class="kh-mode-btn" data-party="TPP">民眾黨</button>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="overflow-x:auto;">
+        <table class="data-table kh-cand-table" id="politicians-table">
+          <thead id="politicians-thead"></thead>
+          <tbody id="politicians-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== Section 3: Party Comparison (TVBS vs MyFormosa) ===== -->
+    <section class="results-section" style="margin-bottom: var(--space-xl);" aria-labelledby="party-section-title">
+      <div class="section-header" style="margin-bottom: 14px;">
+        <div>
+          <h2 class="section-title" id="party-section-title"><span class="icon">⚖️</span> 政黨形象雙機構對照（TVBS 12/16 vs 美麗島 12/04）</h2>
+          <p class="section-subtitle">呈現選後兩家機構在政黨滿意度與好感／反感度上的最新結構分佈</p>
+        </div>
+      </div>
+      <div class="p28-party-compare" id="party-compare-container"></div>
+    </section>
+
+    <!-- ===== Section 4: Head-to-Head Placeholder ===== -->
+    <section class="results-section" aria-labelledby="h2h-title">
+      <div class="section-header" style="margin-bottom: 10px;">
+        <div>
+          <h2 class="section-title" id="h2h-title"><span class="icon">📈</span> 2028 總統一對一對比式民調追蹤區</h2>
+          <p class="section-subtitle">待 2027 年各民調機構正式啟動「賴清德 vs 盧秀燕／蔣萬安／侯友宜／藍白合組合」對比式調查後，本區將即時收錄並啟動勝率區間模擬。</p>
+        </div>
+      </div>
+      <div style="padding: 16px; border-radius: var(--radius-md); background: #f8fafc; border: 1px dashed #cbd5e1; font-size: 0.86rem; color: #475569;">
+        目前收錄之對比式民調筆數：<strong>0 筆</strong>（⚪ 依 ClearPoll 規範，需待至少 2 家獨立機構發布正式對比民調後方可解除 C 級停測狀態）。
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="main-container">
+      <p>資料來源：TVBS 民調中心（2026-12-16 公布）、美麗島電子報國政民調（2026-12-04 公布）。本頁僅作公開民調彙整與客觀數據觀察。</p>
+    </div>
+  </footer>
+
+  <script src="js/president2028.js?v=20261217a"></script>
+</body>
+</html>
