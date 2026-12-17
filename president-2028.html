@@ -22,23 +22,17 @@
 
       <nav class="header-nav" aria-label="主導覽">
         <div class="nav-dropdown">
-          <button type="button" class="nav-link active">📊 民調預測 ▾</button>
+          <button type="button" class="nav-link">🗳️ 2026 地方選舉 ▾</button>
           <div class="nav-dropdown-menu">
-            <a class="nav-dropdown-item" href="index.html#dashboard">選情總覽</a>
-            <a class="nav-dropdown-item" href="index.html#detail">選區深度分析</a>
-            <a class="nav-dropdown-item" href="index.html#methodology">方法與算式</a>
-            <a class="nav-dropdown-item is-active" href="president-2028.html" aria-current="page">🔮 2028 總統大選預測</a>
-          </div>
-        </div>
-        <div class="nav-dropdown">
-          <button type="button" class="nav-link">🗳️ 開票與檢討 ▾</button>
-          <div class="nav-dropdown-menu">
+            <a class="nav-dropdown-item" href="index.html#dashboard">2026 選情總覽（封關預測）</a>
+            <a class="nav-dropdown-item" href="index.html#detail">2026 選區深度分析</a>
             <a class="nav-dropdown-item" href="results-2026.html">2026 真實開票與誤差檢討</a>
-            <a class="nav-dropdown-item" href="backtest-2026.html">v2.0 經驗校正回測版</a>
+            <a class="nav-dropdown-item" href="backtest-2026.html">2026 v2.0 經驗校正回測版</a>
+            <a class="nav-dropdown-item" href="index.html#methodology">方法與算式說明</a>
           </div>
         </div>
         <div class="nav-dropdown">
-          <button type="button" class="nav-link">📍 村里開票數據 ▾</button>
+          <button type="button" class="nav-link">📍 2026 六都村里開票 ▾</button>
           <div class="nav-dropdown-menu">
             <a class="nav-dropdown-item" href="villages-2026.html?city=taipei">臺北市（市長・議員 456 里）</a>
             <a class="nav-dropdown-item" href="villages-2026.html?city=newtaipei">新北市（市長・議員 1,039 里）</a>
@@ -48,6 +42,7 @@
             <a class="nav-dropdown-item" href="villages-2026.html?city=kaohsiung">高雄市（市長・議員 893 里）</a>
           </div>
         </div>
+        <a class="nav-link active" href="president-2028.html" aria-current="page" style="text-decoration: none;">🔮 2028 總統大選預測</a>
       </nav>
     </div>
   </header>
@@ -98,8 +93,8 @@
     <section class="results-section" style="margin-bottom: var(--space-xl);" aria-labelledby="tier-section-title">
       <div class="section-header" style="margin-bottom: 14px;">
         <div>
-          <h2 class="section-title" id="tier-section-title"><span class="icon">🏛️</span> 2028 潛在人選：公開民調表現與政壇角色分層</h2>
-          <p class="section-subtitle">嚴格依據 TVBS 2026-12-16 聲望調查區間與現階段政壇角色定位分組，不預設立場或編造主觀勝率</p>
+          <h2 class="section-title" id="tier-section-title"><span class="icon">🏛️</span> 2028 總統潛在參選位階（Tier 分層）</h2>
+          <p class="section-subtitle">綜合參選確定性、執政與政黨結構優勢及選後公開聲望分層（與下方純聲望排行分開呈現；C 級階段不輸出主觀勝率百分比）</p>
         </div>
       </div>
       <div id="tier-groups-container">載入分層資料中…</div>
@@ -159,6 +154,6 @@
     </div>
   </footer>
 
-  <script src="js/president2028.js?v=20261217a"></script>
+  <script src="js/president2028.js?v=20261217b"></script>
 </body>
 </html>

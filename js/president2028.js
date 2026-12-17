@@ -34,19 +34,24 @@
     const container = document.getElementById('tier-groups-container');
     const groups = [
       {
-        id: 'high_approval',
-        title: 'Tier 1｜高聲望領先群（TVBS 12/16 滿意度 ≥ 48%）',
-        sub: '選後聲望維持領先或明顯回升的跨黨派要角（註：含前總統蔡英文，無 2028 參選資格，列為綠營指標參考）',
+        id: 'tier1_incumbent',
+        title: 'Tier 1｜現任連任領跑核心（結構優勢基準線）',
+        sub: '綠營唯一確定提名人選，具現任連任歷史優勢、2026 選後政黨基本盤領先與在野尚未整合之結構紅利（仍屬 C 級早期觀察期，待 2027 對比民調後量化勝率）',
       },
       {
-        id: 'incumbent',
-        title: 'Tier 2｜現任中央執政核心（TVBS 滿意 37%–42%・美麗島滿意 46.5%–49.7%）',
-        sub: '執政資源與連任主軸核心，雙機構調查數據存在結構落差',
+        id: 'tier2_challengers',
+        title: 'Tier 2｜在野核心潛在主帥（藍營主要挑戰者）',
+        sub: '具備全國知名度或大都會執政實績，但仍須跨越 2027 藍營提名機制、任期正當性或選後聲望修復與藍白整合門檻',
       },
       {
-        id: 'key_variables',
-        title: 'Tier 3｜選後聲望波動與政黨整合關鍵人選（在野機制／中生代變數）',
-        sub: '牽動 2028 藍營提名機制、藍白比民調整合或選舉議題外溢效應的關鍵政治人物',
+        id: 'tier3_variables',
+        title: 'Tier 3｜關鍵變數與整合槓桿（白營核心／藍營備案）',
+        sub: '左右 2028 藍白合作規則、副手／比民調談判籌碼或藍營低反感穩健備案之關鍵人選',
+      },
+      {
+        id: 'non_contender_bench',
+        title: '非總統主帥・政壇指標與關鍵輔選角色（不列入總統參選 Tier）',
+        sub: '含無參選資格前總統、執政團隊／綠營中生代指標及主導黨內提名機制的黨務核心，仍完整收錄於下方 13 人聲望總表',
       },
     ];
 
@@ -172,7 +177,7 @@
   }
 
   async function init() {
-    const res = await fetch('data/president-2028.json');
+    const res = await fetch('data/president-2028.json?v=20261217b');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     pageData = await res.json();
 

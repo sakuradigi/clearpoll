@@ -60,7 +60,7 @@
       "tvbsDissat": 14,
       "netSat": 52,
       "myFormosa": null,
-      "tierGroup": "high_approval",
+      "tierGroup": "tier2_challengers",
       "note": "TVBS 12/16 調查滿意度 66% 居 13 人之首（較前次大增 24 個百分點），不滿意度僅 14%，跨黨派與中間選民評價高。"
     },
     {
@@ -73,7 +73,7 @@
       "tvbsDissat": 22,
       "netSat": 35,
       "myFormosa": null,
-      "tierGroup": "high_approval",
+      "tierGroup": "non_contender_bench",
       "note": "TVBS 12/16 調查滿意度 57% 居次（不滿意度 22%），卸任市長後在綠營中生代與中央布局動向備受關注。"
     },
     {
@@ -86,7 +86,7 @@
       "tvbsDissat": 29,
       "netSat": 24,
       "myFormosa": null,
-      "tierGroup": "high_approval",
+      "tierGroup": "non_contender_bench",
       "note": "TVBS 12/16 調查滿意度 53% 排第三（不滿意度 29%），卸任後仍維持過半聲望（無 2028 參選資格，屬綠營重要政治指標）。"
     },
     {
@@ -99,7 +99,7 @@
       "tvbsDissat": 30,
       "netSat": 22,
       "myFormosa": null,
-      "tierGroup": "high_approval",
+      "tierGroup": "tier2_challengers",
       "note": "TVBS 12/16 調查滿意度 52%（不滿意度 30%），選後維持五成以上穩定表現，被視為藍營 2028 潛在核心人選之一。"
     },
     {
@@ -112,7 +112,7 @@
       "tvbsDissat": 15,
       "netSat": 35,
       "myFormosa": null,
-      "tierGroup": "high_approval",
+      "tierGroup": "tier3_variables",
       "note": "TVBS 12/16 調查滿意度 50%、不滿意度僅 15%（淨滿意度 +35% 與陳其邁並列第二低反感），施政形象穩健。"
     },
     {
@@ -125,7 +125,7 @@
       "tvbsDissat": 29,
       "netSat": 19,
       "myFormosa": null,
-      "tierGroup": "high_approval",
+      "tierGroup": "tier2_challengers",
       "note": "TVBS 12/16 調查滿意度 48%（不滿意度 29%），國會議長角色使其持續具備全國能見度與藍營整合影響力。"
     },
     {
@@ -138,7 +138,7 @@
       "tvbsDissat": 37,
       "netSat": 10,
       "myFormosa": null,
-      "tierGroup": "key_variables",
+      "tierGroup": "non_contender_bench",
       "note": "TVBS 12/16 調查滿意度 47%、不滿意度 37%，剛結束 2026 台北市長選戰後全國知名度大幅提升。"
     },
     {
@@ -156,8 +156,8 @@
         "sat": 49.7,
         "dissat": 40.7
       },
-      "tierGroup": "incumbent",
-      "note": "現任執政爭取 2028 連任核心。TVBS 12/16 滿意度 42%（不滿意 38%）；美麗島 12/04 信任度 50.0%、執政滿意度 49.7%，雙機構呈現一定落差。"
+      "tierGroup": "tier1_incumbent",
+      "note": "現任執政爭取 2028 連任唯一核心：具 1996 年以來現任總統連任 100% 歷史結構優勢、無黨內初選分裂風險、且 2026 選後民進黨政黨滿意度與好感度均居各黨之首。TVBS 12/16 滿意度 42%（不滿意 38%）；美麗島 12/04 信任度 50.0%、執政滿意度 49.7%，雙機構呈現結構落差。"
     },
     {
       "rank": 9,
@@ -169,7 +169,7 @@
       "tvbsDissat": 38,
       "netSat": 1,
       "myFormosa": null,
-      "tierGroup": "key_variables",
+      "tierGroup": "tier2_challengers",
       "note": "TVBS 12/16 滿意度由前次 62% 下滑至 39%（不滿意 38%），主因台中交棒失利；12 月中旬曾與黃國昌會面交流，仍為藍營 2028 關鍵變數。"
     },
     {
@@ -185,7 +185,7 @@
         "sat": 46.5,
         "dissat": 39.3
       },
-      "tierGroup": "incumbent",
+      "tierGroup": "non_contender_bench",
       "note": "中央執政團隊首長。TVBS 12/16 滿意度 37%（不滿意 42%）；美麗島 12/04 施政滿意度 46.5%（較上月升 2.3%）。"
     },
     {
@@ -198,7 +198,7 @@
       "tvbsDissat": 46,
       "netSat": -10,
       "myFormosa": null,
-      "tierGroup": "key_variables",
+      "tierGroup": "tier3_variables",
       "note": "TVBS 12/16 滿意度 36%、不滿意度 46%，在白營選民與在野整合討論中仍具象徵性指標。"
     },
     {
@@ -211,7 +211,7 @@
       "tvbsDissat": 45,
       "netSat": -13,
       "myFormosa": null,
-      "tierGroup": "key_variables",
+      "tierGroup": "tier3_variables",
       "note": "TVBS 12/16 滿意度 32%、不滿意度 45%；12 月初公開提出 2028「藍白各推最強人選、比民調決定正副」構想並與盧秀燕會面。"
     },
     {
@@ -224,7 +224,7 @@
       "tvbsDissat": 58,
       "netSat": -38,
       "myFormosa": null,
-      "tierGroup": "key_variables",
+      "tierGroup": "non_contender_bench",
       "note": "TVBS 12/16 滿意度 20%、不滿意度 58% 敬陪末座；藍營黨團已要求黨中央於 2027 年 3 月中前規劃 2028 提名機制。"
     }
   ],
