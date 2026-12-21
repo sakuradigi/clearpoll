@@ -21,9 +21,9 @@
     document.getElementById('grade-label').textContent = meta.gradeLabel;
     document.getElementById('grade-desc').textContent = meta.gradeDesc;
     document.getElementById('kpi-sources').textContent = `${meta.sources.length} 份`;
-    document.getElementById('kpi-sources-sub').textContent = meta.sources
+    document.getElementById('kpi-sources-sub').textContent = `${meta.sources
       .map((s) => `${s.pollster.split('（')[0]}（${s.publishDate.slice(5)}）`)
-      .join('・');
+      .join('・')}｜更新 ${meta.dataAsOf}`;
 
     const topParty = [...partyTracking].sort((a, b) => b.tvbsSat - a.tvbsSat)[0];
     document.getElementById('kpi-party').textContent = `${topParty.party.replace('民主進步黨', '民進黨').replace('中國國民黨', '國民黨').replace('台灣民眾黨', '民眾黨')} ${topParty.tvbsSat}%`;
@@ -60,9 +60,14 @@
       const cards = members.map((p) => {
         const pColor = PARTY_COLORS[p.partyCode] || PARTY_COLORS.IND;
         const netSign = p.netSat >= 0 ? '+' : '';
-        const mfLine = p.myFormosa
-          ? `<div style="font-size:0.76rem;color:#0f766e;background:#f0fdfa;padding:5px 8px;border-radius:6px;">美麗島 12/04：${p.myFormosa.trust !== undefined ? `信任 ${p.myFormosa.trust}%｜` : ''}滿意 ${p.myFormosa.sat}% / 不滿意 ${p.myFormosa.dissat}%</div>`
-          : '';
+        let mfLine = '';
+        if (p.myFormosa) {
+          const parts = [];
+          if (p.myFormosa.fav !== undefined) parts.push(`好感 ${p.myFormosa.fav}%${p.myFormosa.unfav !== undefined ? ` / 反感 ${p.myFormosa.unfav}%` : ''}`);
+          if (p.myFormosa.trust !== undefined) parts.push(`信任 ${p.myFormosa.trust}%`);
+          if (p.myFormosa.sat !== undefined) parts.push(`滿意 ${p.myFormosa.sat}%`);
+          mfLine = `<div style="font-size:0.76rem;color:#0f766e;background:#f0fdfa;padding:5px 8px;border-radius:6px;">美麗島 12/04：${parts.join('｜')}</div>`;
+        }
         return `
           <article class="p28-person-card">
             <div class="p28-person-top">
@@ -121,20 +126,34 @@
         ${sortTh('TVBS 滿意度', 'tvbsSat')}
         ${sortTh('TVBS 不滿意度', 'tvbsDissat')}
         ${sortTh('淨滿意度', 'netSat')}
-        <th>美麗島 12/04 數據</th>
+        ${sortTh('美麗島好感度', 'mfFav')}
+        <th>美麗島 12/04 完整數據</th>
       </tr>
     `;
 
     let rows = pageData.politicians.filter((p) => partyFilter === 'ALL' || p.partyCode === partyFilter);
     const factor = sortState.dir === 'desc' ? -1 : 1;
-    rows = [...rows].sort((a, b) => (a[sortState.key] - b[sortState.key]) * factor);
+    rows = [...rows].sort((a, b) => {
+      if (sortState.key === 'mfFav') {
+        const av = a.myFormosa && a.myFormosa.fav !== undefined ? a.myFormosa.fav : -1;
+        const bv = b.myFormosa && b.myFormosa.fav !== undefined ? b.myFormosa.fav : -1;
+        return (av - bv) * factor;
+      }
+      return (a[sortState.key] - b[sortState.key]) * factor;
+    });
 
     tbody.innerHTML = rows.map((p) => {
       const pColor = PARTY_COLORS[p.partyCode] || PARTY_COLORS.IND;
       const netSign = p.netSat >= 0 ? '+' : '';
-      const mfText = p.myFormosa
-        ? `${p.myFormosa.trust !== undefined ? `信任 ${p.myFormosa.trust}% / ` : ''}滿意 ${p.myFormosa.sat}%`
-        : '—';
+      const mfFavCell = p.myFormosa && p.myFormosa.fav !== undefined ? `<strong>${p.myFormosa.fav}%</strong>` : '—';
+      let mfText = '—';
+      if (p.myFormosa) {
+        const parts = [];
+        if (p.myFormosa.fav !== undefined) parts.push(`好感 ${p.myFormosa.fav}%${p.myFormosa.unfav !== undefined ? ` / 反感 ${p.myFormosa.unfav}%` : ''}`);
+        if (p.myFormosa.trust !== undefined) parts.push(`信任 ${p.myFormosa.trust}%`);
+        if (p.myFormosa.sat !== undefined) parts.push(`滿意 ${p.myFormosa.sat}%`);
+        mfText = parts.join('・');
+      }
       return `
         <tr>
           <td class="kh-nowrap"><strong>#${p.rank}</strong></td>
@@ -144,6 +163,7 @@
           <td class="kh-nowrap" style="text-align:right;font-weight:700;">${p.tvbsSat}%</td>
           <td class="kh-nowrap" style="text-align:right;">${p.tvbsDissat}%</td>
           <td class="kh-nowrap" style="text-align:right;font-weight:700;color:${p.netSat >= 0 ? '#047857' : '#b91c1c'};">${netSign}${p.netSat}%</td>
+          <td class="kh-nowrap" style="text-align:right;color:#0f766e;">${mfFavCell}</td>
           <td class="kh-nowrap" style="font-size:0.78rem;color:#0f766e;">${mfText}</td>
         </tr>
       `;
@@ -177,7 +197,7 @@
   }
 
   async function init() {
-    const res = await fetch('data/president-2028.json?v=20261217b');
+    const res = await fetch('data/president-2028.json?v=20261221a');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     pageData = await res.json();
 

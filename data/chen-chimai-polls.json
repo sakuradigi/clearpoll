@@ -1,0 +1,278 @@
+{
+  "meta": {
+    "title": "陳其邁高雄市長任期民調統計與趨勢分析（2020.08 – 2026.12）",
+    "termStart": "2020-08-24",
+    "termEnd": "2026-12-25",
+    "dataAsOf": "2026-12-21",
+    "description": "彙整陳其邁自 2020 年 8 月補選上任至 2026 年 12 月兩任屆滿期間，公開可查之高雄在地施政滿意度、年度雜誌評比及全國政治人物聲望調查。"
+  },
+  "polls": [
+    {
+      "date": "2020-12-01",
+      "pollster": "高市府研考會／山水民調",
+      "category": "local_other",
+      "scope": "高雄在地",
+      "metricType": "就職百日滿意度",
+      "sat": 60.0,
+      "dissat": null,
+      "note": "就職百日調查；市民光榮感達 66%。"
+    },
+    {
+      "date": "2021-03-01",
+      "pollster": "TVBS 民調中心",
+      "category": "local_tvbs",
+      "scope": "高雄在地",
+      "metricType": "施政滿意度",
+      "sat": 68.3,
+      "dissat": null,
+      "note": "上任滿半年施政表現調查。"
+    },
+    {
+      "date": "2021-05-25",
+      "pollster": "遠見雜誌",
+      "category": "local_gvm",
+      "scope": "高雄在地",
+      "metricType": "縣市長滿意度",
+      "sat": 62.8,
+      "dissat": null,
+      "note": "上任後首度納入遠見調查；施政分數 67.9 分、3.5 星、六都第 4。"
+    },
+    {
+      "date": "2021-08-20",
+      "pollster": "TVBS 民調中心",
+      "category": "local_tvbs",
+      "scope": "高雄在地",
+      "metricType": "施政滿意度",
+      "sat": 57.0,
+      "dissat": null,
+      "note": "上任滿一年六都市長調查（六都第 5）。"
+    },
+    {
+      "date": "2022-07-15",
+      "pollster": "ETtoday 民調雲",
+      "category": "local_other",
+      "scope": "高雄在地",
+      "metricType": "施政滿意度",
+      "sat": 65.6,
+      "dissat": null,
+      "note": "2022 連任選前調查；同年 11 月底以 58.1% 得票率順利連任。"
+    },
+    {
+      "date": "2023-05-25",
+      "pollster": "遠見雜誌",
+      "category": "local_gvm",
+      "scope": "高雄在地",
+      "metricType": "縣市長滿意度",
+      "sat": 68.6,
+      "dissat": null,
+      "note": "獲得 4.5 星肯定；八大面向之觀光休閒滿意度達 76.3%，居六都之冠。"
+    },
+    {
+      "date": "2024-02-15",
+      "pollster": "TVBS 民調中心",
+      "category": "local_tvbs",
+      "scope": "高雄在地",
+      "metricType": "施政滿意度",
+      "sat": 63.0,
+      "dissat": null,
+      "note": "第二任期連任滿一周年調查。"
+    },
+    {
+      "date": "2024-03-20",
+      "pollster": "TVBS 民調中心（全國聲望）",
+      "category": "national",
+      "scope": "全國聲望",
+      "metricType": "政治人物滿意度",
+      "sat": 57.0,
+      "dissat": null,
+      "note": "全國主要政治人物聲望調查排名第 2。"
+    },
+    {
+      "date": "2024-05-25",
+      "pollster": "遠見雜誌",
+      "category": "local_gvm",
+      "scope": "高雄在地",
+      "metricType": "縣市長滿意度",
+      "sat": 71.3,
+      "dissat": null,
+      "note": "首度奪下遠見「五星市長」；施政分數 73.9 分創高雄 7 年新高。"
+    },
+    {
+      "date": "2024-12-20",
+      "pollster": "TVBS 民調中心",
+      "category": "local_tvbs",
+      "scope": "高雄在地",
+      "metricType": "施政滿意度",
+      "sat": 60.0,
+      "dissat": 20.0,
+      "note": "連任滿兩周年施政調查（不滿意度 20%）。"
+    },
+    {
+      "date": "2025-03-15",
+      "pollster": "鏡新聞民調",
+      "category": "local_other",
+      "scope": "高雄在地",
+      "metricType": "施政滿意度",
+      "sat": 76.0,
+      "dissat": 15.9,
+      "note": "交通建設與產業轉型獲高評價（不滿意度 15.9%）。"
+    },
+    {
+      "date": "2025-05-25",
+      "pollster": "遠見雜誌",
+      "category": "local_gvm",
+      "scope": "高雄在地",
+      "metricType": "縣市長滿意度",
+      "sat": 73.0,
+      "dissat": null,
+      "note": "蟬聯「五星市長」並居六都最高；八大面向平均 72.7% 居六都第一。"
+    },
+    {
+      "date": "2025-09-15",
+      "pollster": "TVBS 民調中心",
+      "category": "local_tvbs",
+      "scope": "高雄在地",
+      "metricType": "施政滿意度",
+      "sat": 64.0,
+      "dissat": 26.0,
+      "note": "市府施政與議題調查（不滿意度 26%）。"
+    },
+    {
+      "date": "2025-12-20",
+      "pollster": "TVBS 民調中心",
+      "category": "local_tvbs",
+      "scope": "高雄在地",
+      "metricType": "施政滿意度",
+      "sat": 67.0,
+      "dissat": null,
+      "note": "跨年與演唱會經濟效應帶動，滿意度攀升至 67%。"
+    },
+    {
+      "date": "2026-05-25",
+      "pollster": "遠見雜誌",
+      "category": "local_gvm",
+      "scope": "高雄在地",
+      "metricType": "縣市長滿意度",
+      "sat": 75.9,
+      "dissat": null,
+      "note": "連續三年獲五星市長且為 2026 六都唯一五星；施政分數 77.2 分創個人新高，八大面向囊括 6 項六都第一。"
+    },
+    {
+      "date": "2026-06-15",
+      "pollster": "TVBS 民調中心",
+      "category": "local_tvbs",
+      "scope": "高雄在地",
+      "metricType": "施政滿意度",
+      "sat": 68.1,
+      "dissat": 19.7,
+      "note": "非常滿意 35.3%、還算滿意 32.8%（不滿意度 19.7%），創任內 TVBS 在地新高。"
+    },
+    {
+      "date": "2026-08-15",
+      "pollster": "震傳媒民調",
+      "category": "local_other",
+      "scope": "高雄在地",
+      "metricType": "施政滿意度",
+      "sat": 78.5,
+      "dissat": null,
+      "note": "2026 下半年高雄市政滿意度調查。"
+    },
+    {
+      "date": "2026-09-15",
+      "pollster": "年代民調",
+      "category": "local_other",
+      "scope": "高雄在地",
+      "metricType": "施政滿意度",
+      "sat": 80.9,
+      "dissat": null,
+      "note": "2026 下半年高雄市政滿意度突破八成。"
+    },
+    {
+      "date": "2026-10-15",
+      "pollster": "上報／山水民調",
+      "category": "local_other",
+      "scope": "高雄在地",
+      "metricType": "施政滿意度",
+      "sat": 84.4,
+      "dissat": null,
+      "note": "任內在地公開調查最高峰值；市民光榮感 84.8%、18–29 歲年輕族群滿意度達 93.3%。"
+    },
+    {
+      "date": "2026-12-04",
+      "pollster": "美麗島電子報（全國好感度）",
+      "category": "national",
+      "scope": "全國聲望",
+      "metricType": "全國政治人物好感度",
+      "sat": 61.2,
+      "dissat": 24.4,
+      "note": "2026 九合一選後全國 6 位政治人物好感度第 2，反感度 24.4% 為 6 人最低。"
+    },
+    {
+      "date": "2026-12-16",
+      "pollster": "TVBS 民調中心（全國聲望）",
+      "category": "national",
+      "scope": "全國聲望",
+      "metricType": "全國政治人物滿意度",
+      "sat": 57.0,
+      "dissat": 22.0,
+      "note": "九合一選後 13 位跨黨派政治人物聲望排名第 2（僅次於侯友宜）。"
+    }
+  ],
+  "annualRatings": [
+    {
+      "year": "2021",
+      "gvmSat": 62.8,
+      "gvmScore": 67.9,
+      "gvmNote": "3.5 星（六都第 4）",
+      "cwScore": null,
+      "cwNote": "全國第 19 名（末段班）"
+    },
+    {
+      "year": "2022",
+      "gvmSat": null,
+      "gvmScore": 73.2,
+      "gvmNote": "最佳施政進步獎（負評降至 15.5%）",
+      "cwScore": null,
+      "cwNote": "全國第 10 名（進步王，躍升 9 名）"
+    },
+    {
+      "year": "2023",
+      "gvmSat": 68.6,
+      "gvmScore": null,
+      "gvmNote": "4.5 星（觀光 76.3% 六都第一）",
+      "cwScore": null,
+      "cwNote": "優等組・永續幸福城市六都第一"
+    },
+    {
+      "year": "2024",
+      "gvmSat": 71.3,
+      "gvmScore": 73.9,
+      "gvmNote": "首度五星市長",
+      "cwScore": 74.5,
+      "cwNote": "優等組・六都第一"
+    },
+    {
+      "year": "2025",
+      "gvmSat": 73.0,
+      "gvmScore": null,
+      "gvmNote": "蟬聯五星市長（六都最高）",
+      "cwScore": 71.8,
+      "cwNote": "蟬聯六都第一"
+    },
+    {
+      "year": "2026",
+      "gvmSat": 75.9,
+      "gvmScore": 77.2,
+      "gvmNote": "五星三連霸（六都唯一五星）",
+      "cwScore": 73.5,
+      "cwNote": "優等組・全國第 9（世新／中區教授協會 12 月 78.8 分六都第一）"
+    }
+  ],
+  "milestones": [
+    { "date": "2020-08", "title": "補選上任", "desc": "接任高雄市長，啟動「兩年拚四年」招商與產業轉型。" },
+    { "date": "2022-11", "title": "順利連任", "desc": "以 58.1% 得票率連任高雄市長。" },
+    { "date": "2024-05", "title": "首奪遠見五星", "desc": "遠見滿意度首破七成（71.3%），同年天下施政亦居六都第一。" },
+    { "date": "2026-05", "title": "六都唯一五星三連霸", "desc": "遠見滿意度 75.9%、分數 77.2 雙創個人新高。" },
+    { "date": "2026-12", "title": "兩任屆滿交棒", "desc": "卸任前在地民調達 84.4% 峰值，全國聲望穩居前二。" }
+  ]
+}

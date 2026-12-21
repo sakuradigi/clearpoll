@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>內部研究專頁：陳其邁任期民調統計（2020–2026）— ClearPoll</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📈</text></svg>" />
+  <link rel="stylesheet" href="css/style.css?v=20261217a" />
+  <link rel="stylesheet" href="css/results2026.css?v=20261217a" />
+</head>
+<body>
+  <!-- ===== Internal Header ===== -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a href="index.html" class="site-logo" style="text-decoration: none; color: inherit;">
+        <div class="logo-icon">📊</div>
+        <span>ClearPoll</span>
+        <span class="logo-sub">透析民調</span>
+      </a>
+
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span class="kh-ed-badge" style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">🔒 內部研究專頁（未公開於導覽列）</span>
+        <a href="index.html" class="nav-link" style="text-decoration:none;border:1px solid #e2e8f0;">← 返回 ClearPoll 首頁</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container" style="padding-top: var(--space-xl); padding-bottom: var(--space-3xl);">
+    <!-- ===== Hero ===== -->
+    <section class="results-hero" style="background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #1e293b 100%);" aria-labelledby="hero-title">
+      <div class="results-hero-badge">📈 內部專題追蹤・2020-08 至 2026-12 完整任期民調彙整</div>
+      <h1 id="hero-title">陳其邁高雄市長任期民調統計與趨勢變化</h1>
+      <p class="results-hero-desc" id="hero-desc">
+        彙整陳其邁自 2020 年 8 月補選上任至 2026 年 12 月兩任屆滿期間，公開可查之高雄在地施政滿意度（遠見雜誌、TVBS、鏡新聞、ETtoday、震傳媒、年代、山水／上報）、《天下雜誌》年度評比與全國政治人物聲望數據。
+      </p>
+    </section>
+
+    <!-- ===== 4 KPI Cards ===== -->
+    <section class="results-kpi-grid" aria-label="任期民調關鍵指標">
+      <article class="results-kpi-card">
+        <div class="results-kpi-label">任期跨度與收錄樣本</div>
+        <div class="results-kpi-value" id="kpi-count">21 筆</div>
+        <div class="results-kpi-sub">2020-12 ～ 2026-12 跨機構公開民調</div>
+      </article>
+      <article class="results-kpi-card">
+        <div class="results-kpi-label">遠見雜誌最高紀錄</div>
+        <div class="results-kpi-value">75.9%</div>
+        <div class="results-kpi-sub">2026 年施政分數 77.2・五星三連霸（六都唯一）</div>
+      </article>
+      <article class="results-kpi-card">
+        <div class="results-kpi-label">高雄在地民調峰值</div>
+        <div class="results-kpi-value">84.4%</div>
+        <div class="results-kpi-sub">上報／山水 2026-10（市民光榮感 84.8%）</div>
+      </article>
+      <article class="results-kpi-card">
+        <div class="results-kpi-label">卸任前全國聲望</div>
+        <div class="results-kpi-value">57% / 61.2%</div>
+        <div class="results-kpi-sub">TVBS 12/16 滿意第 2・美麗島 12/04 好感第 2</div>
+      </article>
+    </section>
+
+    <!-- ===== Chart 1: Full-Term Time Series ===== -->
+    <section class="results-section" style="margin-bottom: var(--space-xl);" aria-labelledby="trend-chart-title">
+      <div class="d4-panel-header" style="margin-bottom: 12px;">
+        <div>
+          <h2 class="section-title" id="trend-chart-title" style="margin:0;"><span class="icon">📉</span> 2020–2026 民調滿意度／聲望時間軸趨勢圖</h2>
+          <p class="section-subtitle" style="margin:4px 0 0;">依調查性質分層繪製（高雄在地施政滿意度 vs 全國政治人物聲望／好感度）；滑鼠移至資料點可查看詳細背景</p>
+        </div>
+        <div class="kh-mode-toggle" id="chart-filter-group" role="group" aria-label="圖表機構篩選">
+          <button type="button" class="kh-mode-btn is-active" data-filter="ALL">全部機構（21）</button>
+          <button type="button" class="kh-mode-btn" data-filter="LOCAL">僅高雄在地（18）</button>
+          <button type="button" class="kh-mode-btn" data-filter="local_gvm">遠見雜誌</button>
+          <button type="button" class="kh-mode-btn" data-filter="local_tvbs">TVBS 在地</button>
+          <button type="button" class="kh-mode-btn" data-filter="national">全國聲望</button>
+        </div>
+      </div>
+
+      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;">
+        <div style="position:relative;height:400px;width:100%;">
+          <canvas id="ccmTrendChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Chart 2: Annual Ratings + Milestones ===== -->
+    <section class="results-section" style="margin-bottom: var(--space-xl);" aria-labelledby="annual-chart-title">
+      <div class="section-header" style="margin-bottom: 12px;">
+        <div>
+          <h2 class="section-title" id="annual-chart-title"><span class="icon">🏆</span> 年度雜誌評比追蹤（遠見雜誌 vs 天下雜誌 2021–2026）</h2>
+          <p class="section-subtitle">註：《天下雜誌》自 2023 年起改採分群制，2024–2026 公開陳其邁個人施政分數（74.5 / 71.8 / 73.5）；《遠見雜誌》2023、2025 年未單獨公布總分</p>
+        </div>
+      </div>
+
+      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-bottom:14px;">
+        <div style="position:relative;height:300px;width:100%;">
+          <canvas id="ccmAnnualChart"></canvas>
+        </div>
+      </div>
+
+      <div class="p28-card-grid" id="milestones-grid"></div>
+    </section>
+
+    <!-- ===== Section 3: Full Poll Table ===== -->
+    <section class="results-section" aria-labelledby="poll-table-title">
+      <div class="d4-panel-header" style="margin-bottom: 12px;">
+        <div>
+          <h2 class="section-title" id="poll-table-title" style="margin:0;"><span class="icon">📋</span> 歷次公開民調完整明細表</h2>
+          <p class="section-subtitle" style="margin:4px 0 0;">點擊欄位箭頭可依時間或滿意度百分比排序</p>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="overflow-x:auto;">
+        <table class="data-table kh-cand-table" id="ccm-polls-table">
+          <thead id="ccm-polls-thead"></thead>
+          <tbody id="ccm-polls-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="main-container">
+      <p>內部研究專頁（noindex）｜資料來源：遠見雜誌、天下雜誌、TVBS 民調中心、美麗島電子報、鏡新聞、ETtoday、震傳媒、年代民調、上報／山水民調、高雄市政府研考會（2020–2026）。</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+  <script src="js/chenChimaiPolls.js?v=20261221a"></script>
+</body>
+</html>
