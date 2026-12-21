@@ -4,7 +4,7 @@
   const CATEGORY_META = {
     local_gvm: { label: '遠見雜誌（高雄）', color: '#059669' },
     local_tvbs: { label: 'TVBS 民調（高雄）', color: '#2563eb' },
-    local_other: { label: '其他在地民調（鏡／ET／山水／震／年代）', color: '#0891b2' },
+    local_other: { label: '其他在地民調（美麗島／聯合／匯流／菱／鏡／ET／智庫／震／年代／山水）', color: '#0891b2' },
     national: { label: '全國政治人物聲望／好感度', color: '#d97706' },
   };
 
@@ -212,11 +212,20 @@
   }
 
   async function init() {
-    const res = await fetch('data/chen-chimai-polls.json?v=20261221a');
+    const res = await fetch('data/chen-chimai-polls.json?v=20261221b');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     pageData = await res.json();
 
-    document.getElementById('kpi-count').textContent = `${pageData.polls.length} 筆`;
+    const totalCount = pageData.polls.length;
+    const localCount = pageData.polls.filter((p) => p.category !== 'national').length;
+    const nationalCount = pageData.polls.filter((p) => p.category === 'national').length;
+    document.getElementById('kpi-count').textContent = `${totalCount} 筆`;
+    const btnAll = document.querySelector('#chart-filter-group [data-filter="ALL"]');
+    const btnLocal = document.querySelector('#chart-filter-group [data-filter="LOCAL"]');
+    const btnNat = document.querySelector('#chart-filter-group [data-filter="national"]');
+    if (btnAll) btnAll.textContent = `全部機構（${totalCount}）`;
+    if (btnLocal) btnLocal.textContent = `僅高雄在地（${localCount}）`;
+    if (btnNat) btnNat.textContent = `全國聲望（${nationalCount}）`;
     renderTrendChart();
     renderAnnualChart();
     renderMilestones();
