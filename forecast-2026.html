@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="description" content="ClearPoll 透析民調 — 台灣選舉民調科學分析平台，透過加權模型與數據透明化，提供精準的選情預測。">
+  <meta name="keywords" content="台灣選舉, 民調分析, 選情預測, ClearPoll, 透析民調, 台北市長, 新北市長, 高雄市長, 台中市長, 台南市長, 桃園市長, 2026縣市長選舉, 2024總統大選, 2022開票結果, 2018選舉, 2014選舉">
+  <meta name="author" content="ClearPoll 透析民調">
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📊</text></svg>">
+
+  <!-- Global Error Handler for Diagnostics -->
+  <script>
+    window.onerror = function (msg, url, lineNo, columnNo, error) {
+      const div = document.createElement('div');
+      div.style.position = 'fixed';
+      div.style.top = '0';
+      div.style.left = '0';
+      div.style.width = '100%';
+      div.style.backgroundColor = '#EF4444';
+      div.style.color = '#FFFFFF';
+      div.style.padding = '20px';
+      div.style.zIndex = '999999';
+      div.style.fontSize = '14px';
+      div.style.fontFamily = 'monospace';
+      div.style.whiteSpace = 'pre-wrap';
+      div.innerHTML = '<strong>[JS Crash]</strong> ' + msg + '<br>Line: ' + lineNo + ':' + columnNo + '<br>File: ' + url + '<br>' + (error ? error.stack : '');
+      document.body.appendChild(div);
+      return false;
+    };
+  </script>
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="ClearPoll 透析民調 — 台灣選舉民調分析">
+  <meta property="og:description" content="透過科學化加權模型，提供透明、精準的台灣選舉民調分析與預測。">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_TW">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ClearPoll">
+  <meta name="twitter:description" content="台灣選舉民調科學分析平台">
+
+  <title>2026 地方選舉封關預測存檔 — ClearPoll 透析民調</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/style.css?v=20261118b">
+
+  <!-- MathJax for LaTeX Rendering -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+
+  <!-- ===== Header ===== -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <div class="site-logo">
+        <div class="logo-icon">📊</div>
+        <span>ClearPoll</span>
+        <span class="logo-sub">透析民調</span>
+      </div>
+
+      <!-- Header Navigation -->
+      <nav class="header-nav" id="headerNav" aria-label="主導覽">
+        <div class="nav-dropdown">
+          <button type="button" class="nav-link active">🗳️ 2026 地方選舉 ▾</button>
+          <div class="nav-dropdown-menu">
+            <a class="nav-dropdown-item" href="index.html">2026 正式開票與誤差檢討（首頁）</a>
+            <button type="button" class="nav-dropdown-item is-active" id="navLinkDashboard">2026 封關預測存檔</button>
+            <button type="button" class="nav-dropdown-item" id="navLinkDetail">2026 選區深度分析</button>
+            <a class="nav-dropdown-item" href="backtest-2026.html">2026 v2.0 經驗校正回測版</a>
+            <button type="button" class="nav-dropdown-item" id="navLinkMethodology">方法與算式說明</button>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <button type="button" class="nav-link">📍 2026 六都村里開票 ▾</button>
+          <div class="nav-dropdown-menu">
+            <a class="nav-dropdown-item" href="villages-2026.html?city=taipei">臺北市（市長・議員 456 里）</a>
+            <a class="nav-dropdown-item" href="villages-2026.html?city=newtaipei">新北市（市長・議員 1,039 里）</a>
+            <a class="nav-dropdown-item" href="villages-2026.html?city=taoyuan">桃園市（市長・議員 529 里）</a>
+            <a class="nav-dropdown-item" href="villages-2026.html?city=taichung">臺中市（市長・議員 625 里）</a>
+            <a class="nav-dropdown-item" href="villages-2026.html?city=tainan">臺南市（市長・議員 650 里）</a>
+            <a class="nav-dropdown-item" href="villages-2026.html?city=kaohsiung">高雄市（市長・議員 893 里）</a>
+          </div>
+        </div>
+        <a class="nav-link" href="president-2028.html" style="text-decoration: none;">🔮 2028 總統大選預測</a>
+      </nav>
+
+      <div class="header-actions">
+        <!-- Font Size Adjuster -->
+        <div class="font-adjuster" id="fontAdjuster">
+          <span class="font-adjuster-label">字體大小</span>
+          <button id="fontSizeDown" title="減小字體" aria-label="減小字體" class="font-btn">A-</button>
+          <button id="fontSizeReset" title="重設字體" aria-label="重設字體" class="font-btn active">A</button>
+          <button id="fontSizeUp" title="加大字體" aria-label="加大字體" class="font-btn">A+</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== Archive Notice ===== -->
+  <div style="background: #fffbeb; border-bottom: 1px solid #fde68a; padding: 10px 16px; text-align: center; font-size: 0.88rem; color: #92400e;">
+    📦 本頁為 2026 選舉封關前預測存檔，正式開票結果與誤差檢討請見 <a href="index.html" style="color: #b45309; font-weight: 700; text-decoration: underline;">首頁（2026 正式開票與模型檢討）</a>。
+  </div>
+
+  <!-- ===== 2D Navigator (City & Year Switcher) ===== -->
+  <div class="nav-switcher-container">
+    <nav class="nav-switcher">
+      <div class="city-selector" id="citySelector">
+        <button class="city-btn active" data-city="taipei">台北市</button>
+        <button class="city-btn" data-city="newtaipei">新北市</button>
+        <button class="city-btn" data-city="taoyuan">桃園市</button>
+        <button class="city-btn" data-city="taichung">台中市</button>
+        <button class="city-btn" data-city="tainan">台南市</button>
+        <button class="city-btn" data-city="kaohsiung">高雄市</button>
+        <select id="otherCitiesSelect" class="city-select-dropdown" aria-label="選擇其他縣市">
+          <option value="" disabled selected>其他 16 縣市 ▾</option>
+          <option value="keelung">基隆市</option>
+          <option value="hsinchucity">新竹市</option>
+          <option value="hsinchucounty">新竹縣</option>
+          <option value="miaoli">苗栗縣</option>
+          <option value="changhua">彰化縣</option>
+          <option value="nantou">南投縣</option>
+          <option value="yunlin">雲林縣</option>
+          <option value="chiayicity">嘉義市</option>
+          <option value="chiayicounty">嘉義縣</option>
+          <option value="pingtung">屏東縣</option>
+          <option value="yilan">宜蘭縣</option>
+          <option value="hualien">花蓮縣</option>
+          <option value="taitung">台東縣</option>
+          <option value="penghu">澎湖縣</option>
+          <option value="kinmen">金門縣</option>
+          <option value="lienchiang">連江縣</option>
+        </select>
+      </div>
+      <div class="year-selector" id="yearSelector">
+        <button class="year-btn active" data-year="2026">2026 預測</button>
+        <button class="year-btn" data-year="2022">2022 歷史</button>
+        <button class="year-btn" data-year="2018">2018 歷史</button>
+        <button class="year-btn" data-year="2014">2014 歷史</button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ===== Main Content ===== -->
+  <main class="main-container">
+
+    <!-- Loading State -->
+    <div id="loadingState" class="section text-center" style="padding: 80px 0;">
+      <div style="display: inline-flex; flex-direction: column; align-items: center; gap: 16px;">
+        <div class="loading-shimmer" style="width: 200px; height: 24px;"></div>
+        <div class="loading-shimmer" style="width: 300px; height: 16px;"></div>
+        <div class="loading-shimmer" style="width: 160px; height: 16px;"></div>
+      </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboardSection">
+      
+      <!-- Tier 1: National Interactive Map & Party Statistics Overview -->
+      <section class="national-overview-section" id="nationalOverviewSection">
+        <section class="hero-section" style="padding: var(--space-md) 0 var(--space-sm) 0;">
+          <h1 class="hero-title text-gradient" style="margin-bottom: var(--space-xs);">2026 全台選戰版圖總覽</h1>
+          <p style="color: var(--color-text-secondary); max-width: 720px; margin: 0 auto var(--space-md) auto;">
+            整合全台 22 縣市最新公開科學民調，運用 ClearPoll 動態時效衰減、抗機構偏誤校正與蒙地卡羅隨機擾動模擬，即時推算各黨勝選機率與席次分佈。點擊地圖或卡片可直接跳轉深度分析。
+          </p>
+        </section>
+        <div class="national-map-layout">
+          <div class="taiwan-map-wrapper">
+            <div id="taiwanMapContainer" class="taiwan-map-container">
+              <div class="loading-shimmer" style="width: 180px; height: 180px; border-radius: 50%;"></div>
+            </div>
+          </div>
+          <div class="party-stats-wrapper" id="partyStatsContainer">
+            <div class="loading-shimmer" style="width: 100%; height: 360px; border-radius: 12px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Historical View Table Container (when 2022 / 2018 is selected) -->
+      <div id="historicalTableContainer" style="display: none;"></div>
+
+      <!-- Tier 2: Six Municipalities (直轄市六都) -->
+      <section class="metro-overview-section" id="sixMetrosSection" style="margin-top: var(--space-2xl);">
+        <div class="section-title-bar">
+          <div>
+            <h2 class="section-heading"><span style="margin-right: 8px;">🏙️</span> 直轄市選情大盤 (六都)</h2>
+            <p class="section-subheading">全台焦點指標戰區，點擊卡片可查看深度民調趨勢與模型加權細項</p>
+          </div>
+        </div>
+        <div class="dashboard-grid" id="sixMetrosGrid">
+          <!-- Dynamically populated 6 metro cards -->
+        </div>
+      </section>
+
+      <!-- Tier 3: Remaining 16 Counties & Cities (臺灣省及離島16縣市) -->
+      <section class="other-counties-section" id="otherCountiesSection" style="margin-top: var(--space-2xl); padding-bottom: var(--space-3xl);">
+        <div class="section-title-bar">
+          <div>
+            <h2 class="section-heading"><span style="margin-right: 8px;">🗺️</span> 臺灣省及離島選情大盤 (16 縣市)</h2>
+            <p class="section-subheading">含北部、中部、南部、東部及離島縣市，點擊右方標籤可快速分區篩選</p>
+          </div>
+          <div class="region-filter-bar" id="regionFilterBar">
+            <button class="region-btn active" data-region="all">全部 (16)</button>
+            <button class="region-btn" data-region="north">北部 (3)</button>
+            <button class="region-btn" data-region="central">中部 (4)</button>
+            <button class="region-btn" data-region="south">南部 (3)</button>
+            <button class="region-btn" data-region="east_island">東部離島 (6)</button>
+          </div>
+        </div>
+        <div class="dashboard-grid" id="otherCountiesGrid">
+          <!-- Dynamically populated 16 county cards -->
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Methodology View Section -->
+    <div id="methodologyViewSection" class="hidden" style="margin-top: var(--space-md); padding-bottom: var(--space-2xl);">
+      <section class="hero-section" style="padding: var(--space-lg) 0 var(--space-md) 0;">
+        <h1 class="hero-title text-gradient">2026 預測模型方法說明</h1>
+        <p style="color: var(--color-text-secondary); max-width: 600px; margin: 0 auto;">
+          ClearPoll 秉持科學、透明原則，公開所有民調加權公式、衰減模型與機率分配機制。
+        </p>
+      </section>
+      
+      <div class="card" style="margin-top: var(--space-lg); max-width: 800px; margin-left: auto; margin-right: auto; padding: var(--space-xl);">
+        <h3 style="font-size: 1.3rem; margin-bottom: var(--space-md); font-weight: 700;">🔮 六步分析模型</h3>
+        
+        <div class="methodology-flow" style="display: flex; flex-direction: column; gap: var(--space-md); margin-top: var(--space-md);">
+          <div style="border-left: 3px solid var(--color-accent-blue); padding-left: var(--space-md);">
+            <h4 style="font-weight: 700; margin-bottom: 2px;">第一步：樣本品質加權 ($W_{\text{sample}}$)</h4>
+            <p style="font-size: 0.9rem; color: var(--color-text-secondary); line-height: 1.7;">
+              以標準樣本數 1,000 為基準，進行根號正規化：$\sqrt{N / 1000}$。大樣本民調（如 N=1200+）會獲得更高權重，藉此降低統計抽樣誤差（Margin of Error）。
+            </p>
+          </div>
+
+          <div style="border-left: 3px solid var(--color-accent-green); padding-left: var(--space-md);">
+            <h4 style="font-weight: 700; margin-bottom: 2px;">第二步：時效性指數衰減加權 ($W_{\text{recency}}$)</h4>
+            <p style="font-size: 0.9rem; color: var(--color-text-secondary); line-height: 1.7;">
+              越接近投票日的民調越具時效性。我們採用指數衰減函數：$2^{-\Delta t / 14}$。$\Delta t$ 代表民調結束與投票日的天數差。半衰期設定為 14 天，即每提早兩週，該民調的時效性權重便折半。
+            </p>
+          </div>
+
+          <div style="border-left: 3px solid var(--color-warning); padding-left: var(--space-md);">
+            <h4 style="font-weight: 700; margin-bottom: 2px;">第三步：機構公信力加權 ($W_{\text{credibility}}$)</h4>
+            <p style="font-size: 0.9rem; color: var(--color-text-secondary); line-height: 1.7;">
+              評定各大民調機構（如 TVBS、美麗島等）歷史準確度及透明度，評估分數為 0.5–1.0。若為信譽度較低或缺乏過往實績的機構，則調降其信譽度係數，降低其在總加權模型中的波動干擾。
+            </p>
+          </div>
+
+          <div style="border-left: 3px solid var(--color-info); padding-left: var(--space-md);">
+            <h4 style="font-weight: 700; margin-bottom: 2px;">第四步：已表態母體與中立樣本偏誤分離校正</h4>
+            <p style="font-size: 0.9rem; color: var(--color-text-secondary); line-height: 1.7;">
+              由於已表態之中立選民本已包含於全體支持度（Decided Pool）中，為避免與第五步未表態分配產生「雙重計算（Double-Counting）」而抹除地方政黨基本盤，模型對標準民調僅實施機構效應（House Effect）校正；唯當民調公布之樣本政黨結構與地方 CDPSM 基本盤出現顯著抽樣偏差（$>3\%$）時，才會動態啟動中立選民混合權重（最高 $45\%$）以校正樣本偏誤。
+            </p>
+          </div>
+
+          <div style="border-left: 3px solid var(--color-danger); padding-left: var(--space-md);">
+            <h4 style="font-weight: 700; margin-bottom: 2px;">第五步：先驗錨定未決定選民分配</h4>
+            <p style="font-size: 0.9rem; color: var(--color-text-secondary); line-height: 1.7;">
+              針對民調中的未決定選民池（Undecided Pool），模型不採取傳統 100% 等比例放大，而是結合「70% 經機構校正後之中立選民動能 + 30% 地方歷史選民結構先驗（CDPSM）」進行分配，再與已表態基本盤合併正規化為最終「預測得票率」。
+            </p>
+          </div>
+
+          <div style="border-left: 3px solid var(--color-text-primary); padding-left: var(--space-md);">
+            <h4 style="font-weight: 700; margin-bottom: 2px;">第六步：勝選機率運算（CDF）</h4>
+            <p style="font-size: 0.9rem; color: var(--color-text-secondary); line-height: 1.7;">
+              計算加權堆疊後的民調領先幅度，並根據各機構民調數據的變異程度（方差）推估標準誤差 $\sigma$。最後代入常態累積分布函數（Normal CDF）求出勝選機率。領先幅度大於兩倍誤差時，勝率將高於 95%。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: var(--space-lg); max-width: 800px; margin-left: auto; margin-right: auto; padding: var(--space-xl);">
+        <h3 style="font-size: 1.3rem; margin-bottom: var(--space-md); font-weight: 700;">🏛️ 民調機構權重與信譽評估表</h3>
+        <p style="font-size: 0.9rem; color: var(--color-text-secondary); line-height: 1.7; margin-bottom: var(--space-md);">
+          ClearPoll 根據民調機構之<b>調查方法透明度</b>、<b>歷史預測準確度</b>、<b>機構獨立性</b>等維度進行信譽度評估。評估得分（0.5-1.0）會作為加權模型中的重要參數：
+        </p>
+        <div class="table-container" style="overflow-x: auto;">
+          <table class="data-table stack-table pollster-weights-table">
+            <thead>
+              <tr>
+                <th style="text-align: left; padding: var(--space-sm) var(--space-md);">民調機構</th>
+                <th style="text-align: center; padding: var(--space-sm) var(--space-md);">信譽得分 ($W_{\text{credibility}}$)</th>
+                <th style="text-align: left; padding: var(--space-sm) var(--space-md);">主要調查方法</th>
+                <th style="text-align: left; padding: var(--space-sm) var(--space-md);">信譽與加權說明</th>
+              </tr>
+            </thead>
+            <tbody id="pollsterWeightsTableBody">
+              <!-- Dynamically populated by app.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Construction State (for unimplemented pages) -->
+    <div id="constructionState" class="section card text-center hidden" style="padding: 60px var(--space-lg); margin-top: var(--space-md);">
+      <div class="construction-content" style="max-width: 600px; margin: 0 auto;">
+        <div style="font-size: 3.5rem; margin-bottom: var(--space-md);">🚧</div>
+        <h2 style="font-size: 1.8rem; margin-bottom: var(--space-sm); font-weight: 700;">此選區正施工中</h2>
+        <p style="color: var(--color-text-secondary); margin-bottom: var(--space-lg); line-height: 1.8;">
+          該選區的民調資料正在收集中，即將開放。目前本站已建置完成高雄市長選區，供您進行 Demo 與實戰分析：
+        </p>
+        <div style="display: flex; flex-direction: column; gap: var(--space-sm); align-items: stretch; max-width: 320px; margin: 0 auto;">
+          <button class="btn-demo-link" data-target-city="kaohsiung" data-target-year="2026">
+            👉 2026 高雄市長選舉 (實戰選區)
+          </button>
+          <button class="btn-demo-link" data-target-city="kaohsiung" data-target-year="2022">
+            👉 2022 高雄市長選舉 (Demo 選區)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- App Content (hidden until loaded) -->
+    <div id="appContent" class="hidden">
+
+      <!-- ===== Hero / Prediction Section ===== -->
+      <section class="hero-section fade-in" id="heroSection">
+        <p class="hero-update-time" id="heroUpdateTime">最後更新：--</p>
+        <h1 class="hero-title text-gradient">2026 地方選舉・選情預測總覽</h1>
+        <p class="hero-election-name" id="heroElectionName">載入中...</p>
+
+        <!-- Prediction Summary Table (Optimized Blogger style) -->
+        <div class="prediction-table-card mt-lg" id="predictionTableContainer">
+          <!-- Dynamically populated by app.js -->
+        </div>
+
+        <!-- Summary info -->
+        <div class="info-callout" id="heroSummary">
+          <span class="info-icon">ℹ️</span>
+          <span id="heroSummaryText">根據所有民調加權分析結果。</span>
+        </div>
+      </section>
+
+      <!-- ===== Scenario Simulator Section ===== -->
+      <section class="section fade-in" id="scenarioSimulatorSection">
+        <div class="simulator-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xs); flex-wrap: wrap; gap: 8px;">
+            <h3 style="font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+              <span>🎛️</span> 互動式選情情境模擬器 (Argon Scenario Sandbox)
+            </h3>
+            <button id="resetSimBtn" class="btn-secondary" style="padding: 4px 12px; font-size: 0.78rem;">重設為預設模式</button>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--color-text-secondary); line-height: 1.6;">
+            自由調控中間/未表態選民流向、機構效應校正、<b>2022 上屆實際得票回溯加權</b>與<b>高未表態先驗錨定分配</b>，即時對比不同統計假設下的預測得票率與蒙地卡羅勝率。
+          </p>
+
+          <div class="sim-controls-grid">
+            <div class="sim-control-item">
+              <div class="sim-control-label">
+                <div class="sim-title-group">
+                  <span class="sim-title-main">未表態選民歸向偏向</span>
+                  <span class="sim-title-sub">Undecided Voter Lean</span>
+                </div>
+                <span class="sim-val-badge" id="simUndecidedLeanVal">50/50 中立等比</span>
+              </div>
+              <div>
+                <input type="range" class="sim-slider" id="simUndecidedLean" min="-0.5" max="0.5" step="0.05" value="0">
+                <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--color-text-tertiary); margin-top: 2px;">
+                  <span>← 偏藍/野 (+3%)</span>
+                  <span>中立</span>
+                  <span>偏綠/執 (+3%) →</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sim-control-item">
+              <div class="sim-control-label">
+                <div class="sim-title-group">
+                  <span class="sim-title-main">機構效應偏差校正</span>
+                  <span class="sim-title-sub">House Effect Calibration</span>
+                </div>
+                <span class="sim-val-badge" id="simBiasVal" style="background: var(--color-accent-green);">已啟動</span>
+              </div>
+              <label class="sim-checkbox-label">
+                <input type="checkbox" id="simApplyBias" checked style="accent-color: var(--color-accent-blue);">
+                <span>自動抵消藍綠媒體與中立子樣本之機構偏誤</span>
+              </label>
+            </div>
+
+            <div class="sim-control-item">
+              <div class="sim-control-label">
+                <div class="sim-title-group">
+                  <span class="sim-title-main">高未表態先驗錨定</span>
+                  <span class="sim-title-sub">Prior-Anchored Undecided</span>
+                </div>
+                <span class="sim-val-badge" id="simPriorVal" style="background: var(--color-accent-green);">70/30 先驗錨定</span>
+              </div>
+              <label class="sim-checkbox-label">
+                <input type="checkbox" id="simPriorUndecided" checked style="accent-color: var(--color-accent-blue);">
+                <span>防範高未決定率選區等比例放大領先者差距</span>
+              </label>
+            </div>
+
+            <div class="sim-control-item sim-control-highlight">
+              <div class="sim-control-label">
+                <div class="sim-title-group">
+                  <span class="sim-title-main">🗳️ 2022 上屆得票回溯加權</span>
+                  <span class="sim-title-sub">2022 CEC Recall-Vote Raking</span>
+                </div>
+                <span class="sim-val-badge" id="simRecallVal" style="background: var(--color-text-tertiary);">標準模式</span>
+              </div>
+              <label class="sim-checkbox-label">
+                <input type="checkbox" id="simRecallRaking" style="accent-color: #6366F1;">
+                <span>依 2022 中選會實際得票與轉移矩陣回溯校準</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="simComparisonBanner" class="hidden" style="margin-top: var(--space-md); padding: 10px 14px; border-radius: var(--radius-md); background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.25); font-size: 0.85rem; color: var(--color-text-primary);">
+            <!-- Populated dynamically by app.js when custom scenario is active -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Poll Trend Chart ===== -->
+      <section class="section fade-in" id="pollTrendSection">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title"><span class="icon">📈</span> 民調趨勢與重大選戰事件衝擊</h2>
+            <p class="section-subtitle">各候選人支持度隨時間變化（圓點大小代表權重，垂直虛線標記提名、民調轉折與電視辯論會）</p>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-range-toolbar" id="chartRangeToolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="民調趨勢圖時間區間控制" aria-controls="pollTrendChart winProbChart">
+            <div class="chart-range-presets" role="group" aria-label="快速時間區間">
+              <button type="button" class="range-btn" data-range="all" aria-pressed="true">全部</button>
+              <button type="button" class="range-btn" data-range="90d" aria-pressed="false">近 90 天</button>
+              <button type="button" class="range-btn" data-range="60d" aria-pressed="false">近 60 天</button>
+              <button type="button" class="range-btn" data-range="30d" aria-pressed="false">近 30 天</button>
+              <button type="button" class="range-btn" data-range="14d" aria-pressed="false">近 14 天</button>
+            </div>
+            <span role="separator" aria-orientation="vertical" class="chart-toolbar-sep"></span>
+            <div class="chart-range-custom" role="group" aria-label="自訂起訖日期">
+              <label for="chartRangeStart" class="chart-range-label">自訂區間</label>
+              <input type="date" id="chartRangeStart" name="chart_range_start" class="chart-date-input">
+              <span class="chart-range-tilde" aria-hidden="true">～</span>
+              <label for="chartRangeEnd" class="visually-hidden">結束日期</label>
+              <input type="date" id="chartRangeEnd" name="chart_range_end" class="chart-date-input">
+              <button type="button" id="chartRangeResetBtn" class="range-reset-btn" aria-disabled="true" title="重設為全部時間區間">重設</button>
+            </div>
+          </div>
+          <div class="chart-range-meta">
+            <span id="chartRangeStatus" role="status" class="chart-range-status">顯示全部時間區間</span>
+            <span class="chart-range-hint">💡 可點選區間、選擇起訖日期，或在圖表上橫向拖曳框選放大（雙擊重設）</span>
+          </div>
+          <div id="chartEventTimelineBar" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: var(--space-sm); padding-bottom: var(--space-xs); border-bottom: 1px solid var(--color-border-light);">
+            <!-- Dynamically populated campaign & debate event badges -->
+          </div>
+          <div class="chart-wrapper" style="height: 400px;">
+            <canvas id="pollTrendChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Win Probability Chart ===== -->
+      <section class="section fade-in" id="winProbSection">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title"><span class="icon">🏆</span> 勝選機率趨勢</h2>
+            <p class="section-subtitle">隨民調資料累積，勝選機率如何演變</p>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-wrapper" style="height: 350px;">
+            <canvas id="winProbChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Vote Share Chart (Pie/Donut Chart) ===== -->
+      <section class="section fade-in" id="voteShareSection">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title"><span class="icon">📊</span> 預測得票率</h2>
+            <p class="section-subtitle">模型加權預測之各候選人得票分配比例</p>
+          </div>
+        </div>
+        <div class="chart-card pie-chart-card">
+          <div class="chart-wrapper" style="height: 300px; max-width: 450px; margin: 0 auto;">
+            <canvas id="voteShareChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Poll Data Table ===== -->
+      <section class="section fade-in" id="pollTableSection">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title"><span class="icon">📋</span> 民調資料</h2>
+            <p class="section-subtitle">點擊欄位標題可排序（手機版請使用下方排序選單）</p>
+          </div>
+          <span class="label" id="pollCountLabel">共 0 筆民調</span>
+        </div>
+        <div class="poll-sort-mobile" id="pollSortMobile">
+          <label for="pollSortSelect">排序依據</label>
+          <select id="pollSortSelect" aria-label="民調資料排序欄位"></select>
+          <button type="button" id="pollSortDirBtn" aria-label="切換升冪或降冪">▼ 由大到小</button>
+        </div>
+        <div class="table-container">
+          <table class="data-table stack-table" id="pollDataTable">
+            <thead>
+              <!-- Dynamically populated -->
+            </thead>
+            <tbody id="pollDataBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== Prediction Log ===== -->
+      <section class="section fade-in" id="predictionLogSection">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title"><span class="icon">📝</span> 預測紀錄</h2>
+            <p class="section-subtitle">模型預測如何隨新民調資料而變化</p>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="data-table" id="predictionLogTable">
+            <thead>
+              <!-- Dynamically populated -->
+            </thead>
+            <tbody id="predictionLogBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== Methodology ===== -->
+      <section class="section fade-in" id="methodologySection">
+        <div class="methodology-section">
+          <h2 class="section-title"><span class="icon">🔬</span> 分析方法</h2>
+          <p class="section-subtitle mt-sm">ClearPoll 採用多層次加權模型，透明揭示每一步計算過程</p>
+
+          <div class="methodology-grid">
+            <div class="method-card">
+              <div class="method-icon">⏱️</div>
+              <h4>動態時效性衰減</h4>
+              <p>依選前距離動態調節半衰期（中前期 28 天至封關 10 天），兼顧趨勢敏銳度與多機構基底穩定性。</p>
+            </div>
+
+            <div class="method-card">
+              <div class="method-icon">📐</div>
+              <h4>樣本品質與權重上限</h4>
+              <p>依樣本數與抽樣方法計分，並嚴格實施單一民調 35% 權重上限，防範單一機構效應劫持大盤預測。</p>
+            </div>
+
+            <div class="method-card">
+              <div class="method-icon">🏛️</div>
+              <h4>機構可信度與偏差校正</h4>
+              <p>綜合機構獨立性與歷史準確度，對政黨傾向機構施以偏差校正（House Effect Calibration）。</p>
+            </div>
+
+            <div class="method-card">
+              <div class="method-icon">🎯</div>
+              <h4>中間選民與未決定分配</h4>
+              <p>結合中間選民意向與現有盤勢動態分配，精準將原始民調支持度轉化為預測得票率。</p>
+            </div>
+
+            <div class="method-card">
+              <div class="method-icon">🎲</div>
+              <h4>蒙地卡羅與分歧度模擬</h4>
+              <p>實施 3,000 次蒙地卡羅隨機擾動，將跨機構分歧度納入總體誤差，真實呈現選情不確定性。</p>
+            </div>
+
+            <div class="method-card">
+              <div class="method-icon">⚖️</div>
+              <h4>雙指標勝選機會判定</h4>
+              <p>結合「實質得票差距」與「模擬勝率」雙重門檻。差距 $\le 3.5\%$ 誤差內一律客觀判定為五五波。</p>
+            </div>
+
+            <div class="method-card" style="border: 2px solid #10b981; background: rgba(16, 185, 129, 0.05);">
+              <div class="method-icon">🛡️</div>
+              <h4 style="color: #10b981;">數據精準與嚴謹原則</h4>
+              <p>以「數字正確、精準」為最高原則。嚴禁使用錯誤民調數字、嚴禁編撰與 AI 幻覺，所有數據均對照中選會 (CEC) 與原始報告雙重覆核。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Historical Comparison ===== -->
+      <!-- ===== Section: 歷屆選民結構動態推估 (CDPSM) ===== -->
+      <section class="section fade-in" id="demographicsSection">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title"><span class="icon">🗳️</span> 歷屆選民結構動態推估 (CDPSM)</h2>
+            <p class="section-subtitle">統合 2014-2024 總統、不分區政黨票與縣市長大選數據，科學推算當前政治基本盤</p>
+          </div>
+        </div>
+
+        <div class="demographics-card" id="demographicsCardContainer">
+          <!-- Dynamically populated by app.js -->
+        </div>
+      </section>
+
+      <!-- ===== Section: 歷史對照 ===== -->
+      <section class="section fade-in" id="historicalSection">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title"><span class="icon">📚</span> 歷史對照</h2>
+            <p class="section-subtitle">中選會官方歷屆得票數據（2014 ~ 2024 縣市長・總統大選・立委政黨票）</p>
+          </div>
+        </div>
+        <div class="historical-container" id="historicalGrid">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+    </div><!-- /appContent -->
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        ClearPoll 透析民調
+        <br>
+        <span>台灣選舉民調科學分析平台</span>
+      </div>
+      <div class="footer-links">
+        <a href="#methodologySection">分析方法</a>
+        <a href="#pollTableSection">原始資料</a>
+        <a href="https://github.com/sakuradigi/clearpoll" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <p class="footer-copy">
+      © 2025-2026 ClearPoll 透析民調。本站預測僅供參考，不構成任何政治立場。所有民調資料來源均已標註。
+    </p>
+  </footer>
+
+  <!-- ===== Poll Detail Modal ===== -->
+  <div id="pollDetailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalPollsterTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalPollsterTitle" style="font-size: 1.2rem; font-weight: 700;">民調機構詳細數據與交叉分析</h3>
+        <button id="closeModalBtn" class="modal-close-btn" aria-label="關閉對話框">&times;</button>
+      </div>
+      <div class="modal-body" id="modalPollBody">
+        <!-- Dynamically rendered by app.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Scripts ===== -->
+  <!-- Chart.js with date adapter -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+
+  <!-- App modules -->
+  <script src="js/model.js?v=20261130b"></script>
+  <script src="js/charts.js?v=20261130b"></script>
+  <script src="js/map.js?v=20261130b"></script>
+  <script src="js/app.js?v=20261130b"></script>
+</body>
+</html>
