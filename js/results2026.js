@@ -238,7 +238,7 @@
       }).join('');
 
       return `
-        <article class="race-card${race.recount ? ' is-recount' : ''}">
+        <article class="race-card${race.recount ? ' is-recount' : ''}" id="race-card-${race.city}">
           <div class="race-card-header">
             <div class="race-title-group">
               <h3 class="race-city-name">${race.cityName}</h3>
@@ -461,6 +461,232 @@
     }
   }
 
+  const MAP_PARTY_COLORS = {
+    KMT: '#2563EB',
+    DPP: '#10B981',
+    TPP: '#06B6D4',
+    IND: '#8B5CF6',
+    OTHER: '#64748B',
+  };
+
+  async function renderOfficialMap(data2026, evalRows) {
+    const mapContainer = document.getElementById('officialTaiwanMapContainer');
+    const sidePanel = document.getElementById('officialMapSidePanel');
+    const legendEl = document.getElementById('officialMapLegend');
+    const toggleGroup = document.getElementById('officialMapModeToggle');
+    if (!mapContainer || !sidePanel || !legendEl) return;
+
+    let svgText = '';
+    try {
+      const resp = await fetch('data/taiwan_counties.svg?v=20261022');
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      svgText = await resp.text();
+    } catch (err) {
+      mapContainer.innerHTML = `<div style="padding:32px;color:#b91c1c;">地圖載入失敗：${err.message}</div>`;
+      return;
+    }
+
+    mapContainer.innerHTML = svgText;
+
+    let tooltip = document.getElementById('clearPollMapTooltip');
+    if (!tooltip) {
+      tooltip = document.createElement('div');
+      tooltip.id = 'clearPollMapTooltip';
+      tooltip.className = 'taiwan-map-tooltip';
+      document.body.appendChild(tooltip);
+    }
+
+    const rowByCity = new Map(evalRows.map((x) => [x.race.city, x]));
+    let mapMode = 'party';
+    let selectedCity = null;
+
+    const updateLegend = () => {
+      if (mapMode === 'party') {
+        const seats = data2026.summary.seats;
+        legendEl.innerHTML = `
+          <span class="official-legend-item"><span class="official-legend-swatch" style="background:#2563EB;"></span>國民黨（${seats.KMT} 席）</span>
+          <span class="official-legend-item"><span class="official-legend-swatch" style="background:#10B981;"></span>民進黨（${seats.DPP} 席）</span>
+          <span class="official-legend-item"><span class="official-legend-swatch" style="background:#8B5CF6;"></span>無黨籍（${seats.IND} 席）</span>
+          <span class="official-legend-item" style="color:#64748b;">點擊縣市檢視明細</span>
+        `;
+      } else {
+        const hits = evalRows.filter((x) => x.stdHit).length;
+        const misses = evalRows.length - hits;
+        legendEl.innerHTML = `
+          <span class="official-legend-item"><span class="official-legend-swatch" style="background:#059669;"></span>標準模型命中當選人（${hits} 縣市）</span>
+          <span class="official-legend-item"><span class="official-legend-swatch" style="background:#DC2626;"></span>標準模型誤判（${misses} 縣市）</span>
+        `;
+      }
+    };
+
+    const renderSidePanel = (cityKey) => {
+      const quickCities = ['taipei', 'newtaipei', 'taoyuan', 'taichung', 'tainan', 'kaohsiung', 'hsinchucounty', 'yunlin', 'hualien'];
+      const quickButtons = quickCities.map((c) => {
+        const r = rowByCity.get(c);
+        if (!r) return '';
+        return `<button type="button" class="official-side-chip${cityKey === c ? ' is-active' : ''}" data-select-city="${c}">${r.race.cityName}</button>`;
+      }).join('');
+
+      if (!cityKey || !rowByCity.has(cityKey)) {
+        const seats = data2026.summary.seats;
+        const stdHits = evalRows.filter((x) => x.stdHit).length;
+        const recMetroHits = evalRows.filter((x) => x.race.metro && x.recHit).length;
+        sidePanel.innerHTML = `
+          <div style="font-size:0.78rem;font-weight:700;color:#0f766e;margin-bottom:4px;">全臺 22 縣市正式版圖總覽</div>
+          <h3 style="margin:0 0 8px;font-size:1.15rem;font-weight:800;">藍 ${seats.KMT} 席・綠 ${seats.DPP} 席・無黨籍 ${seats.IND} 席</h3>
+          <p style="font-size:0.86rem;color:#475569;line-height:1.65;margin:0 0 12px;">
+            2026 九合一縣市長開票已全部完成。ClearPoll 標準模型命中 <strong>${stdHits}/22</strong> 席；開啟 2022 回溯加權於六都命中 <strong>${recMetroHits}/6</strong> 席（唯一失準為臺中市）。
+          </p>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;font-size:0.83rem;color:#334155;line-height:1.6;">
+            <strong>重點縣市翻盤與激戰：</strong><br>
+            • <strong>臺中市</strong>：何欣純 50.68% 勝 江啟臣 48.39%（綠營翻盤）<br>
+            • <strong>新竹縣</strong>：鄭朝方 57.35% 勝 徐欣瑩 40.38%（綠營翻盤）<br>
+            • <strong>臺北市</strong>：蔣萬安 53.72% 勝 沈伯洋 45.69%<br>
+            • <strong>高雄市</strong>：賴瑞隆 52.90% 勝 柯志恩 45.79%
+          </div>
+          <div style="margin-top:12px;font-size:0.78rem;font-weight:700;color:#64748b;">快速點選重點縣市檢視：</div>
+          <div class="official-side-quick-list">${quickButtons}</div>
+        `;
+      } else {
+        const item = rowByCity.get(cityKey);
+        const { race, winner, runner, std, rec, stdHit, recHit, stdErr } = item;
+        const margin = winner.voteShare - (runner ? runner.voteShare : 0);
+        const stdPred = std.predictedVoteShares[winner.id];
+        const recPred = rec.predictedVoteShares[winner.id];
+        const villageBtn = race.metro
+          ? `<a class="results-filter-btn" style="text-decoration:none;display:inline-flex;align-items:center;" href="villages-2026.html?city=${race.city}">📍 查看 ${race.cityName} 村里得票地圖</a>`
+          : '';
+        sidePanel.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+            <span class="race-tag ${race.metro ? 'metro' : 'county'}">${race.metro ? '直轄市' : '縣市'}</span>
+            <button type="button" class="official-side-chip" data-select-city="">返回全國摘要</button>
+          </div>
+          <h3 style="margin:0 0 8px;font-size:1.25rem;font-weight:800;">${race.cityName}</h3>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <div style="font-size:0.76rem;color:#64748b;">正式當選人</div>
+                <div style="font-size:1.08rem;font-weight:800;color:#0f172a;">${winner.name} <span class="party-badge ${winner.partyCode}">${winner.party}</span></div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:1.18rem;font-weight:800;color:#0f172a;">${fmtPct(winner.voteShare)}</div>
+                <div style="font-size:0.76rem;color:#64748b;">${fmtInt(winner.votes)} 票</div>
+              </div>
+            </div>
+            ${runner ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:0.82rem;color:#475569;display:flex;justify-content:space-between;"><span>主要對手：${runner.name}（${runner.party}）</span><span>${fmtPct(runner.voteShare)}（勝差 +${margin.toFixed(2)}%）</span></div>` : ''}
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;font-size:0.82rem;">
+            <div style="padding:8px 10px;border-radius:8px;background:${stdHit ? '#ecfdf5' : '#fef2f2'};border:1px solid ${stdHit ? '#a7f3d0' : '#fecaca'};">
+              <div style="color:#475569;font-size:0.75rem;">標準模型（CDPSM）</div>
+              <div style="font-weight:800;color:${stdHit ? '#047857' : '#b91c1c'};">${stdHit ? '✓ 命中' : '✗ 誤判'}｜${stdPred !== undefined ? stdPred.toFixed(1) + '%' : '—'}（${fmtSigned(stdErr)}）</div>
+            </div>
+            <div style="padding:8px 10px;border-radius:8px;background:${recHit ? '#ecfdf5' : '#fef2f2'};border:1px solid ${recHit ? '#a7f3d0' : '#fecaca'};">
+              <div style="color:#475569;font-size:0.75rem;">2022 回溯加權</div>
+              <div style="font-weight:800;color:${recHit ? '#047857' : '#b91c1c'};">${recHit ? '✓ 命中' : '✗ 誤判'}｜${recPred !== undefined ? recPred.toFixed(1) + '%' : '—'}</div>
+            </div>
+          </div>
+          <div style="font-size:0.8rem;color:#64748b;margin-bottom:10px;">投票率：<strong>${fmtPct(race.turnout)}</strong>｜有效票：${fmtInt(race.validVotes)} 票</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="results-filter-btn" id="jumpToRaceCardBtn" data-city="${race.city}">📋 跳至完整候選人得票表</button>
+            ${villageBtn}
+          </div>
+          <div class="official-side-quick-list">${quickButtons}</div>
+        `;
+
+        const jumpBtn = document.getElementById('jumpToRaceCardBtn');
+        if (jumpBtn) {
+          jumpBtn.addEventListener('click', () => {
+            const allBtn = document.querySelector('#regionFilterGroup [data-filter="all"]');
+            if (allBtn && allBtn.getAttribute('aria-pressed') !== 'true') allBtn.click();
+            const card = document.getElementById(`race-card-${race.city}`);
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+        }
+      }
+
+      sidePanel.querySelectorAll('[data-select-city]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectCity(btn.dataset.selectCity || null);
+        });
+      });
+    };
+
+    const colorPaths = () => {
+      mapContainer.querySelectorAll('.taiwan-county-path').forEach((path) => {
+        const cityKey = path.dataset.city;
+        const item = rowByCity.get(cityKey);
+        if (!item) {
+          path.style.fill = '#e2e8f0';
+          return;
+        }
+        if (mapMode === 'party') {
+          path.style.fill = MAP_PARTY_COLORS[item.winner.partyCode] || MAP_PARTY_COLORS.OTHER;
+        } else {
+          path.style.fill = item.stdHit ? '#059669' : '#DC2626';
+        }
+        path.classList.toggle('is-selected', selectedCity === cityKey);
+      });
+      updateLegend();
+    };
+
+    const selectCity = (cityKey) => {
+      selectedCity = cityKey && rowByCity.has(cityKey) ? cityKey : null;
+      colorPaths();
+      renderSidePanel(selectedCity);
+    };
+
+    mapContainer.querySelectorAll('.taiwan-county-path').forEach((path) => {
+      const cityKey = path.dataset.city;
+      const item = rowByCity.get(cityKey);
+      const nativeTitle = path.querySelector('title');
+      if (nativeTitle) {
+        path.setAttribute('aria-label', nativeTitle.textContent);
+        nativeTitle.remove();
+      }
+      if (!item) return;
+
+      path.style.cursor = 'pointer';
+      path.addEventListener('mouseenter', (e) => {
+        const { race, winner, runner, stdHit } = item;
+        const margin = winner.voteShare - (runner ? runner.voteShare : 0);
+        tooltip.innerHTML = `
+          <div style="font-weight:800;margin-bottom:3px;">${race.cityName}</div>
+          <div>當選：<strong>${winner.name}</strong>（${winner.party}）${fmtPct(winner.voteShare)}</div>
+          ${runner ? `<div style="font-size:0.78rem;opacity:0.9;">次高：${runner.name} ${fmtPct(runner.voteShare)}（+${margin.toFixed(2)}%）</div>` : ''}
+          <div style="font-size:0.76rem;margin-top:3px;color:${stdHit ? '#6ee7b7' : '#fca5a5'};">標準模型：${stdHit ? '命中' : '誤判'}</div>
+        `;
+        tooltip.style.display = 'block';
+        tooltip.style.left = `${e.clientX + 14}px`;
+        tooltip.style.top = `${e.clientY - 12}px`;
+      });
+      path.addEventListener('mousemove', (e) => {
+        tooltip.style.left = `${e.clientX + 14}px`;
+        tooltip.style.top = `${e.clientY - 12}px`;
+      });
+      path.addEventListener('mouseleave', () => {
+        tooltip.style.display = 'none';
+      });
+      path.addEventListener('click', () => {
+        selectCity(cityKey);
+      });
+    });
+
+    if (toggleGroup) {
+      toggleGroup.querySelectorAll('[data-map-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          mapMode = btn.dataset.mapMode || 'party';
+          toggleGroup.querySelectorAll('[data-map-mode]').forEach((b) => {
+            b.classList.toggle('is-active', b === btn);
+          });
+          colorPaths();
+        });
+      });
+    }
+
+    colorPaths();
+    renderSidePanel(null);
+  }
+
   async function boot() {
     try {
       const [data2026, electionsMeta, pollsters, histDemo, pastAll] = await Promise.all([
@@ -517,6 +743,7 @@
       });
 
       renderKPIs(data2026, evalRows);
+      renderOfficialMap(data2026, evalRows);
       renderRacesGrid(evalRows, 'all', '');
       renderSixMetroPostmortem(evalRows);
       renderPollsterAudit(evalRows);

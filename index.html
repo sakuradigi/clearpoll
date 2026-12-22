@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/style.css?v=20261207b">
-  <link rel="stylesheet" href="css/results2026.css?v=20261207b">
+  <link rel="stylesheet" href="css/results2026.css?v=20261222a">
 </head>
 <body>
   <!-- ===== Header ===== -->
@@ -67,12 +67,44 @@
 
     <!-- ===== Quick Anchor Navigation ===== -->
     <nav class="results-anchor-nav" aria-label="頁面章節快速跳轉">
+      <a class="results-anchor-link" href="#officialMapSection">🗺️ 22 縣市正式版圖地圖</a>
       <a class="results-anchor-link" href="#executivePostmortem">🧭 總檢討與改進方向</a>
       <a class="results-anchor-link" href="#allRacesSection">📋 22 縣市完整開票表</a>
       <a class="results-anchor-link" href="#sixMetrosPostmortem">🔍 六都預測誤差檢討</a>
       <a class="results-anchor-link" href="#pollsterAccuracySection">📊 六都封關民調機構準度</a>
       <a class="results-anchor-link" href="#modelCalibrationSection">⚙️ 各縣市模型校正建議</a>
     </nav>
+
+    <!-- ===== National KPI Summary ===== -->
+    <section class="results-kpi-grid" id="kpiSummaryGrid" aria-label="全國開票總覽指標">
+      <!-- Dynamically rendered -->
+    </section>
+
+    <!-- ===== Official 22-County Map Section ===== -->
+    <section class="results-section" id="officialMapSection" style="margin-bottom: var(--space-xl);" aria-labelledby="official-map-title">
+      <div class="d4-panel-header" style="margin-bottom: 14px;">
+        <div>
+          <h2 class="section-title" id="official-map-title" style="margin:0;"><span class="icon">🗺️</span> 2026 全臺 22 縣市長正式開票版圖地圖</h2>
+          <p class="section-subtitle" style="margin:4px 0 0;">呈現中選會公告之 22 縣市實際當選政黨版圖，亦可切換檢視封關模型命中分布；點擊任一縣市可檢視詳細得票與模型對照</p>
+        </div>
+        <div class="kh-mode-toggle" id="officialMapModeToggle" role="group" aria-label="地圖著色模式">
+          <button type="button" class="kh-mode-btn is-active" data-map-mode="party">🗳️ 正式當選政黨版圖</button>
+          <button type="button" class="kh-mode-btn" data-map-mode="accuracy">🎯 封關模型命中檢核</button>
+        </div>
+      </div>
+
+      <div class="official-map-grid">
+        <div class="official-map-canvas-card">
+          <div class="taiwan-map-container" id="officialTaiwanMapContainer" style="min-height: 460px;">
+            載入臺灣 22 縣市地圖中...
+          </div>
+          <div class="official-map-legend" id="officialMapLegend"></div>
+        </div>
+        <aside class="official-map-side-card" id="officialMapSidePanel" aria-live="polite">
+          載入縣市版圖摘要中...
+        </aside>
+      </div>
+    </section>
 
     <!-- ===== Executive Post-Mortem & Future Reliability Framework ===== -->
     <section class="results-section" id="executivePostmortem" style="margin-bottom: var(--space-xl);" aria-labelledby="exec-pm-title">
@@ -181,11 +213,6 @@
           <p class="postmortem-grade-desc">停止硬算勝率與得票百分比，直接標示「民調不足・暫停預測」，僅保留歷史公開民調清單供查閱。</p>
         </article>
       </div>
-    </section>
-
-    <!-- ===== National KPI Summary ===== -->
-    <section class="results-kpi-grid" id="kpiSummaryGrid" aria-label="全國開票總覽指標">
-      <!-- Dynamically rendered -->
     </section>
 
     <!-- ===== Section 1: Complete 22-County CEC Results ===== -->
@@ -343,6 +370,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="js/model.js?v=20261130b"></script>
-  <script src="js/results2026.js?v=20261130b"></script>
+  <script src="js/results2026.js?v=20261222a"></script>
 </body>
 </html>
